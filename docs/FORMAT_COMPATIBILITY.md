@@ -1,6 +1,27 @@
 # Matriz de Compatibilidade de Formatos — MediaForge
 
-> Gerada diretamente a partir de `src/mediaforge/core/format_registry.py` (fonte única de verdade utilizada pela interface e pelos motores).
+> Gerada diretamente a partir de `src/mediaforge/core/format_registry.py` (fonte única de verdade utilizada pelas interfaces Simples e Avançada e pelos motores).
+
+## Classificação Auditada das Regras (M10)
+
+| Classificação | Quantidade de regras | Significado |
+| :--- | ---: | :--- |
+| **Implementado e validado** | 688 | Testadas com execução real dos motores e validação independente da saída |
+| **Implementado com validação parcial** | 77 | Implementadas no motor com reconstrução aproximada ou entrada rara sem fixture proprietária completa |
+| **Dependente de ferramenta opcional** | 34 | Requerem componente opcional externo instalado pelo usuário (LibreOffice, Calibre ou 7-Zip) |
+| **Experimental** | 0 | Suporte experimental |
+| **Total de regras suportadas registradas** | **799** | Soma das combinações válidas origem → destino |
+
+## Conversões Explicitamente Incompatíveis ou Indisponíveis
+
+| Origem | Destino | Classificação | Motivo técnico / política |
+| :--- | :--- | :--- | :--- |
+| Imagens raster (PNG/JPG/WEBP/...) | SVG | **Indisponível** | Vetorização automática de imagens raster não é suportada (apenas SVG → raster). |
+| Qualquer formato | RAR | **Indisponível** | Criação de arquivos RAR é proprietária e indisponível; RAR suporta apenas extração via 7-Zip opcional. |
+| E-books com DRM | Qualquer formato | **Indisponível** | O MediaForge não remove DRM nem quebra proteções técnicas de direitos autorais. |
+| PSD (Photoshop) | PSD (camadas) | **Indisponível** | Apenas leitura composta de PSD; edição/escrita de camadas proprietárias não é suportada. |
+| Vídeo / Áudio | Documentos / Planilhas | **Incompatível** | Categorias incompatíveis sem transcrição dedicada. |
+| Documentos / Planilhas | Vídeo / Áudio | **Incompatível** | Categorias incompatíveis. |
 
 ## Resumo por Categoria
 
@@ -18,7 +39,7 @@
 
 ## Matriz Detalhada de Conversões Representativas e Regras
 
-Total de combinações origem → destino registradas: **796**.
+Total de combinações origem → destino registradas: **799**.
 
 | Origem | Destino | Motor | Dependências obrigatórias | Dependências opcionais | Fidelidade | Estado | Observações / Possíveis perdas |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -67,20 +88,20 @@ Total de combinações origem → destino registradas: **796**.
 | `DOCX` | `MD` | `document` | Nenhuma (offline) | pandoc | `approximate_reconstruction` | Implementado e validado | Converte títulos e texto para Markdown; formatação complexa será simplificada. |
 | `DOCX` | `PDF` | `document` | Nenhuma (offline) | libreoffice | `approximate_reconstruction` | Implementado e validado | Usa LibreOffice para maior fidelidade quando instalado; no modo offline nativo, gera PDF estruturado (layout complexo pode variar). |
 | `DOCX` | `TXT` | `document` | Nenhuma (offline) | — | `extract_only` | Implementado e validado | Extrai apenas texto puro, removendo formatação visual e imagens. |
-| `HTML` | `DOCX` | `document` | Nenhuma (offline) | pandoc | `approximate_reconstruction` | Implementado e validado | Converte estrutura textual de HTML para DOCX; estilos CSS avançados podem variar. |
-| `HTML` | `PDF` | `document` | Nenhuma (offline) | libreoffice | `approximate_reconstruction` | Implementado e validado | CSS avançado/JavaScript não são executados; use LibreOffice para layout mais fiel. |
+| `HTML` | `DOCX` | `document` | Nenhuma (offline) | pandoc | `approximate_reconstruction` | Implementado com validação parcial | Converte estrutura textual de HTML para DOCX; estilos CSS avançados podem variar. |
+| `HTML` | `PDF` | `document` | Nenhuma (offline) | libreoffice | `approximate_reconstruction` | Implementado com validação parcial | CSS avançado/JavaScript não são executados; use LibreOffice para layout mais fiel. |
 | `HTML` | `TXT` | `document` | Nenhuma (offline) | — | `extract_only` | Implementado e validado | Extrai texto legível removendo tags HTML e scripts. |
 | `MD` | `DOCX` | `document` | Nenhuma (offline) | pandoc | `approximate_reconstruction` | Implementado e validado | Converte estrutura Markdown para DOCX. |
 | `MD` | `HTML` | `document` | Nenhuma (offline) | pandoc | `lossless` | Implementado e validado | — |
 | `MD` | `PDF` | `document` | Nenhuma (offline) | pandoc, libreoffice | `approximate_reconstruction` | Implementado e validado | Renderiza Markdown estruturado para PDF. |
 | `MD` | `TXT` | `document` | Nenhuma (offline) | — | `extract_only` | Implementado e validado | Remove marcações Markdown mantendo o conteúdo textual. |
-| `ODT` | `DOCX` | `document` | Nenhuma (offline) | libreoffice, pandoc | `approximate_reconstruction` | Implementado e validado | Sem LibreOffice, extrai parágrafos XML do ODT (reconstrução aproximada). |
-| `ODT` | `PDF` | `document` | Nenhuma (offline) | libreoffice | `approximate_reconstruction` | Implementado e validado | Usa LibreOffice quando disponível; no modo nativo gera PDF a partir do texto extraído. |
+| `ODT` | `DOCX` | `document` | Nenhuma (offline) | libreoffice, pandoc | `approximate_reconstruction` | Implementado com validação parcial | Sem LibreOffice, extrai parágrafos XML do ODT (reconstrução aproximada). |
+| `ODT` | `PDF` | `document` | Nenhuma (offline) | libreoffice | `approximate_reconstruction` | Implementado com validação parcial | Usa LibreOffice quando disponível; no modo nativo gera PDF a partir do texto extraído. |
 | `ODT` | `TXT` | `document` | Nenhuma (offline) | — | `extract_only` | Implementado e validado | Extrai texto puro do ODT. |
-| `PDF` | `DOCX` | `document` | Nenhuma (offline) | — | `approximate_reconstruction` | Implementado e validado | RECONSTRUÇÃO APROXIMADA: extrai texto por página e reconstrói em DOCX; layout original, colunas e gráficos podem não ser preservados. PDFs digitalizados requerem OCR. |
+| `PDF` | `DOCX` | `document` | Nenhuma (offline) | — | `approximate_reconstruction` | Implementado com validação parcial | RECONSTRUÇÃO APROXIMADA: extrai texto por página e reconstrói em DOCX; layout original, colunas e gráficos podem não ser preservados. PDFs digitalizados requerem OCR. |
 | `PDF` | `TXT` | `document` | Nenhuma (offline) | — | `extract_only` | Implementado e validado | Extrai texto pesquisável do PDF; PDFs digitalizados requerem OCR. |
-| `RTF` | `DOCX` | `document` | Nenhuma (offline) | libreoffice | `approximate_reconstruction` | Implementado e validado | Usa LibreOffice quando instalado; caso contrário realiza reconstrução textual aproximada. |
-| `RTF` | `PDF` | `document` | Nenhuma (offline) | libreoffice | `approximate_reconstruction` | Implementado e validado | Usa LibreOffice para maior fidelidade; no modo nativo gera PDF do texto extraído. |
+| `RTF` | `DOCX` | `document` | Nenhuma (offline) | libreoffice | `approximate_reconstruction` | Implementado com validação parcial | Usa LibreOffice quando instalado; caso contrário realiza reconstrução textual aproximada. |
+| `RTF` | `PDF` | `document` | Nenhuma (offline) | libreoffice | `approximate_reconstruction` | Implementado com validação parcial | Usa LibreOffice para maior fidelidade; no modo nativo gera PDF do texto extraído. |
 | `RTF` | `TXT` | `document` | Nenhuma (offline) | libreoffice | `extract_only` | Implementado e validado | Extrai texto puro do RTF; formatação visual é removida. |
 | `TXT` | `DOCX` | `document` | Nenhuma (offline) | — | `lossless` | Implementado e validado | — |
 | `TXT` | `HTML` | `document` | Nenhuma (offline) | — | `lossless` | Implementado e validado | — |
@@ -115,11 +136,14 @@ Total de combinações origem → destino registradas: **796**.
 | `TXT` | `EPUB` | `ebook` | Nenhuma (offline) | calibre | `lossless` | Implementado e validado | Cria arquivo EPUB 3 válido a partir do texto. |
 | `PDF` | `JPG` | `pdf` | Nenhuma (offline) | — | `lossy_or_reencode` | Implementado e validado | Renderiza páginas do PDF em imagens JPEG. |
 | `PDF` | `PNG` | `pdf` | Nenhuma (offline) | — | `lossy_or_reencode` | Implementado e validado | Renderiza páginas do PDF em imagens PNG. |
+| `ODP` | `JPG` | `presentation` | Nenhuma (offline) | libreoffice | `approximate_reconstruction` | Implementado e validado | Exporta slides ODP como imagens JPEG (maior fidelidade com LibreOffice instalado). |
 | `ODP` | `PDF` | `presentation` | Nenhuma (offline) | libreoffice | `approximate_reconstruction` | Implementado e validado | Animações e transições são perdidas em PDF. |
+| `ODP` | `PNG` | `presentation` | Nenhuma (offline) | libreoffice | `approximate_reconstruction` | Implementado e validado | Exporta slides ODP como imagens PNG (maior fidelidade com LibreOffice instalado). |
 | `ODP` | `PPTX` | `presentation` | libreoffice | — | `lossy_or_reencode` | Dependente de ferramenta opcional | Requer LibreOffice. Animações e fontes podem variar. |
 | `ODP` | `TXT` | `presentation` | Nenhuma (offline) | — | `extract_only` | Implementado e validado | Extrai o texto dos slides ODP. |
 | `PPT` | `PDF` | `presentation` | libreoffice | — | `lossy_or_reencode` | Dependente de ferramenta opcional | Formato PPT legado requer LibreOffice. Animações são removidas. |
 | `PPT` | `PPTX` | `presentation` | libreoffice | — | `lossy_or_reencode` | Dependente de ferramenta opcional | Formato PPT legado requer LibreOffice. |
+| `PPTX` | `JPG` | `presentation` | Nenhuma (offline) | libreoffice | `approximate_reconstruction` | Implementado e validado | Exporta slides como imagens JPEG (maior fidelidade com LibreOffice instalado). |
 | `PPTX` | `ODP` | `presentation` | libreoffice | — | `lossy_or_reencode` | Dependente de ferramenta opcional | Requer LibreOffice. Animações, fontes especiais e transições podem variar. |
 | `PPTX` | `PDF` | `presentation` | Nenhuma (offline) | libreoffice | `approximate_reconstruction` | Implementado e validado | Animações e transições são perdidas em PDF. Com LibreOffice preserva layout visual; no modo nativo gera resumo estruturado dos slides. |
 | `PPTX` | `PNG` | `presentation` | Nenhuma (offline) | libreoffice | `approximate_reconstruction` | Implementado e validado | Exporta slides como imagens PNG (maior fidelidade com LibreOffice instalado). |

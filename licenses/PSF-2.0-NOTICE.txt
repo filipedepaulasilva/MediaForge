@@ -1,0 +1,9 @@
+Python Software Foundation License Version 2 (PSF-2.0) — Aviso
+==============================================================
+
+O pacote empacotado do MediaForge redistribui o runtime CPython (python314.dll e
+biblioteca padrão) sob a Python Software Foundation License Version 2 (PSF-2.0).
+
+Copyright (c) 2001-2026 Python Software Foundation. All rights reserved.
+Código-fonte oficial e texto integral da licença:
+https://docs.python.org/3/license.html

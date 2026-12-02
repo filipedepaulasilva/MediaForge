@@ -45,7 +45,51 @@ class SupportStatus(StrEnum):
     IMPLEMENTED_PARTIAL = "Implementado com validação parcial"
     EXPERIMENTAL = "Experimental"
     OPTIONAL_DEPENDENCY = "Dependente de ferramenta opcional"
+    INCOMPATIBLE = "Incompatível"
     UNAVAILABLE = "Indisponível"
+
+
+# Formatos em que a escolha de qualidade (Alta / Equilibrada / Arquivo menor) faz sentido real
+QUALITY_ADJUSTABLE_OUTPUTS: frozenset[str] = frozenset(
+    {
+        "mp4",
+        "mkv",
+        "avi",
+        "mov",
+        "webm",
+        "wmv",
+        "flv",
+        "mpeg",
+        "mpg",
+        "m4v",
+        "ts",
+        "3gp",
+        "ogv",
+        "mp3",
+        "aac",
+        "m4a",
+        "ogg",
+        "opus",
+        "wma",
+        "ac3",
+        "jpg",
+        "jpeg",
+        "webp",
+        "avif",
+        "heic",
+        "heif",
+    }
+)
+
+# Conversoes explicitamente documentadas como incompativeis ou indisponiveis por politica/tecnica
+EXPLICIT_UNSUPPORTED_RULES: tuple[tuple[str, str, SupportStatus, str], ...] = (
+    ("Imagens raster (PNG/JPG/WEBP/...)", "SVG", SupportStatus.UNAVAILABLE, "Vetorização automática de imagens raster não é suportada (apenas SVG → raster)."),
+    ("Qualquer formato", "RAR", SupportStatus.UNAVAILABLE, "Criação de arquivos RAR é proprietária e indisponível; RAR suporta apenas extração via 7-Zip opcional."),
+    ("E-books com DRM", "Qualquer formato", SupportStatus.UNAVAILABLE, "O MediaForge não remove DRM nem quebra proteções técnicas de direitos autorais."),
+    ("PSD (Photoshop)", "PSD (camadas)", SupportStatus.UNAVAILABLE, "Apenas leitura composta de PSD; edição/escrita de camadas proprietárias não é suportada."),
+    ("Vídeo / Áudio", "Documentos / Planilhas", SupportStatus.INCOMPATIBLE, "Categorias incompatíveis sem transcrição dedicada."),
+    ("Documentos / Planilhas", "Vídeo / Áudio", SupportStatus.INCOMPATIBLE, "Categorias incompatíveis."),
+)
 
 
 @dataclass(frozen=True)
@@ -198,6 +242,11 @@ class FormatRegistry:
                     if src == dst
                     else ConversionFidelity.LOSSY_OR_REENCODE
                 )
+                status = (
+                    SupportStatus.IMPLEMENTED_PARTIAL
+                    if src in {"mts", "m2ts"}
+                    else SupportStatus.IMPLEMENTED_VALIDATED
+                )
                 self._add_rule(
                     ConversionRule(
                         source=src,
@@ -210,13 +259,18 @@ class FormatRegistry:
                             if dst in {"mp4", "mkv", "mov", "ts"}
                             else "Pode exigir recodificação de vídeo/áudio conforme compatibilidade do contêiner."
                         ),
-                        status=SupportStatus.IMPLEMENTED_VALIDATED,
+                        status=status,
                     )
                 )
 
         # 2. Video -> Audio (extracao de audio via FFmpeg)
         for src in VIDEO_INPUTS:
             for dst in AUDIO_OUTPUTS:
+                status = (
+                    SupportStatus.IMPLEMENTED_PARTIAL
+                    if src in {"mts", "m2ts"}
+                    else SupportStatus.IMPLEMENTED_VALIDATED
+                )
                 self._add_rule(
                     ConversionRule(
                         source=src,
@@ -225,7 +279,7 @@ class FormatRegistry:
                         required_dependencies=("ffmpeg", "ffprobe"),
                         fidelity=ConversionFidelity.LOSSY_OR_REENCODE,
                         warning="Extrai a faixa de áudio do vídeo; converter de formato com perdas para FLAC/WAV não restaura dados perdidos.",
-                        status=SupportStatus.IMPLEMENTED_VALIDATED,
+                        status=status,
                     )
                 )
 
@@ -233,6 +287,11 @@ class FormatRegistry:
         for src in AUDIO_INPUTS:
             for dst in AUDIO_OUTPUTS:
                 lossless_pair = src in {"wav", "flac", "aiff"} and dst in {"wav", "flac", "aiff"}
+                status = (
+                    SupportStatus.IMPLEMENTED_PARTIAL
+                    if src == "amr"
+                    else SupportStatus.IMPLEMENTED_VALIDATED
+                )
                 self._add_rule(
                     ConversionRule(
                         source=src,
@@ -249,7 +308,7 @@ class FormatRegistry:
                             if lossless_pair
                             else "Recodificação com perdas ou a partir de fonte comprimida não restaura detalhes perdidos."
                         ),
-                        status=SupportStatus.IMPLEMENTED_VALIDATED,
+                        status=status,
                     )
                 )
 
@@ -261,6 +320,11 @@ class FormatRegistry:
                     warning = "O formato de destino não suporta transparência (canal alfa será achatado em fundo sólido)."
                 elif src == "psd":
                     warning = "Leitura básica da imagem composta do PSD; camadas editáveis não são preservadas."
+                status = (
+                    SupportStatus.IMPLEMENTED_PARTIAL
+                    if src == "psd"
+                    else SupportStatus.IMPLEMENTED_VALIDATED
+                )
                 self._add_rule(
                     ConversionRule(
                         source=src,
@@ -274,7 +338,7 @@ class FormatRegistry:
                             else ConversionFidelity.LOSSY_OR_REENCODE
                         ),
                         warning=warning,
-                        status=SupportStatus.IMPLEMENTED_VALIDATED,
+                        status=status,
                     )
                 )
 
@@ -343,7 +407,7 @@ class FormatRegistry:
                 engine="document",
                 fidelity=ConversionFidelity.APPROXIMATE_RECONSTRUCTION,
                 warning="RECONSTRUÇÃO APROXIMADA: extrai texto por página e reconstrói em DOCX; layout original, colunas e gráficos podem não ser preservados. PDFs digitalizados requerem OCR.",
-                status=SupportStatus.IMPLEMENTED_VALIDATED,
+                status=SupportStatus.IMPLEMENTED_PARTIAL,
             ),
             ConversionRule(
                 source="pdf",
@@ -435,7 +499,7 @@ class FormatRegistry:
                 optional_dependencies=("libreoffice",),
                 fidelity=ConversionFidelity.APPROXIMATE_RECONSTRUCTION,
                 warning="CSS avançado/JavaScript não são executados; use LibreOffice para layout mais fiel.",
-                status=SupportStatus.IMPLEMENTED_VALIDATED,
+                status=SupportStatus.IMPLEMENTED_PARTIAL,
             ),
             ConversionRule(
                 source="html",
@@ -452,7 +516,7 @@ class FormatRegistry:
                 optional_dependencies=("pandoc",),
                 fidelity=ConversionFidelity.APPROXIMATE_RECONSTRUCTION,
                 warning="Converte estrutura textual de HTML para DOCX; estilos CSS avançados podem variar.",
-                status=SupportStatus.IMPLEMENTED_VALIDATED,
+                status=SupportStatus.IMPLEMENTED_PARTIAL,
             ),
             ConversionRule(
                 source="odt",
@@ -461,7 +525,7 @@ class FormatRegistry:
                 optional_dependencies=("libreoffice", "pandoc"),
                 fidelity=ConversionFidelity.APPROXIMATE_RECONSTRUCTION,
                 warning="Sem LibreOffice, extrai parágrafos XML do ODT (reconstrução aproximada).",
-                status=SupportStatus.IMPLEMENTED_VALIDATED,
+                status=SupportStatus.IMPLEMENTED_PARTIAL,
             ),
             ConversionRule(
                 source="odt",
@@ -478,7 +542,7 @@ class FormatRegistry:
                 optional_dependencies=("libreoffice",),
                 fidelity=ConversionFidelity.APPROXIMATE_RECONSTRUCTION,
                 warning="Usa LibreOffice quando disponível; no modo nativo gera PDF a partir do texto extraído.",
-                status=SupportStatus.IMPLEMENTED_VALIDATED,
+                status=SupportStatus.IMPLEMENTED_PARTIAL,
             ),
             ConversionRule(
                 source="rtf",
@@ -496,7 +560,7 @@ class FormatRegistry:
                 optional_dependencies=("libreoffice",),
                 fidelity=ConversionFidelity.APPROXIMATE_RECONSTRUCTION,
                 warning="Usa LibreOffice para maior fidelidade; no modo nativo gera PDF do texto extraído.",
-                status=SupportStatus.IMPLEMENTED_VALIDATED,
+                status=SupportStatus.IMPLEMENTED_PARTIAL,
             ),
             ConversionRule(
                 source="rtf",
@@ -505,7 +569,7 @@ class FormatRegistry:
                 optional_dependencies=("libreoffice",),
                 fidelity=ConversionFidelity.APPROXIMATE_RECONSTRUCTION,
                 warning="Usa LibreOffice quando instalado; caso contrário realiza reconstrução textual aproximada.",
-                status=SupportStatus.IMPLEMENTED_VALIDATED,
+                status=SupportStatus.IMPLEMENTED_PARTIAL,
             ),
             # Formatos legados que dependem obrigatoriamente de LibreOffice
             ConversionRule(
@@ -616,6 +680,15 @@ class FormatRegistry:
             ),
             ConversionRule(
                 source="pptx",
+                target="jpg",
+                engine="presentation",
+                optional_dependencies=("libreoffice",),
+                fidelity=ConversionFidelity.APPROXIMATE_RECONSTRUCTION,
+                warning="Exporta slides como imagens JPEG (maior fidelidade com LibreOffice instalado).",
+                status=SupportStatus.IMPLEMENTED_VALIDATED,
+            ),
+            ConversionRule(
+                source="pptx",
                 target="odp",
                 engine="presentation",
                 required_dependencies=("libreoffice",),
@@ -638,6 +711,24 @@ class FormatRegistry:
                 engine="presentation",
                 fidelity=ConversionFidelity.EXTRACT_ONLY,
                 warning="Extrai o texto dos slides ODP.",
+                status=SupportStatus.IMPLEMENTED_VALIDATED,
+            ),
+            ConversionRule(
+                source="odp",
+                target="png",
+                engine="presentation",
+                optional_dependencies=("libreoffice",),
+                fidelity=ConversionFidelity.APPROXIMATE_RECONSTRUCTION,
+                warning="Exporta slides ODP como imagens PNG (maior fidelidade com LibreOffice instalado).",
+                status=SupportStatus.IMPLEMENTED_VALIDATED,
+            ),
+            ConversionRule(
+                source="odp",
+                target="jpg",
+                engine="presentation",
+                optional_dependencies=("libreoffice",),
+                fidelity=ConversionFidelity.APPROXIMATE_RECONSTRUCTION,
+                warning="Exporta slides ODP como imagens JPEG (maior fidelidade com LibreOffice instalado).",
                 status=SupportStatus.IMPLEMENTED_VALIDATED,
             ),
             ConversionRule(
@@ -822,18 +913,53 @@ class FormatRegistry:
         """Retorna todas as regras ordenadas por motor, origem e destino."""
         return sorted(self._rules.values(), key=lambda r: (r.engine, r.source, r.target))
 
+    def status_summary(self) -> dict[SupportStatus, int]:
+        """Retorna contagem de regras por estado de implementacao/validacao."""
+        counts: dict[SupportStatus, int] = dict.fromkeys(SupportStatus, 0)
+        for rule in self._rules.values():
+            counts[rule.status] = counts.get(rule.status, 0) + 1
+        return counts
+
+    @staticmethod
+    def is_quality_adjustable(target_ext: str) -> bool:
+        """Indica se faz sentido oferecer seletor de qualidade simples para o destino."""
+        return normalize_ext(target_ext) in QUALITY_ADJUSTABLE_OUTPUTS
+
     def generate_markdown_matrix(self) -> str:
         """Gera a documentacao sincronizada `docs/FORMAT_COMPATIBILITY.md`."""
+        summary = self.status_summary()
         lines: list[str] = [
             "# Matriz de Compatibilidade de Formatos — MediaForge",
             "",
-            "> Gerada diretamente a partir de `src/mediaforge/core/format_registry.py` (fonte única de verdade utilizada pela interface e pelos motores).",
+            "> Gerada diretamente a partir de `src/mediaforge/core/format_registry.py` (fonte única de verdade utilizada pelas interfaces Simples e Avançada e pelos motores).",
             "",
-            "## Resumo por Categoria",
+            "## Classificação Auditada das Regras (M10)",
             "",
-            "| Categoria | Formatos de entrada | Motor principal | Observações importantes |",
+            "| Classificação | Quantidade de regras | Significado |",
+            "| :--- | ---: | :--- |",
+            f"| **{SupportStatus.IMPLEMENTED_VALIDATED.value}** | {summary[SupportStatus.IMPLEMENTED_VALIDATED]} | Testadas com execução real dos motores e validação independente da saída |",
+            f"| **{SupportStatus.IMPLEMENTED_PARTIAL.value}** | {summary[SupportStatus.IMPLEMENTED_PARTIAL]} | Implementadas no motor com reconstrução aproximada ou entrada rara sem fixture proprietária completa |",
+            f"| **{SupportStatus.OPTIONAL_DEPENDENCY.value}** | {summary[SupportStatus.OPTIONAL_DEPENDENCY]} | Requerem componente opcional externo instalado pelo usuário (LibreOffice, Calibre ou 7-Zip) |",
+            f"| **{SupportStatus.EXPERIMENTAL.value}** | {summary[SupportStatus.EXPERIMENTAL]} | Suporte experimental |",
+            f"| **Total de regras suportadas registradas** | **{len(self._rules)}** | Soma das combinações válidas origem → destino |",
+            "",
+            "## Conversões Explicitamente Incompatíveis ou Indisponíveis",
+            "",
+            "| Origem | Destino | Classificação | Motivo técnico / política |",
             "| :--- | :--- | :--- | :--- |",
         ]
+        for u_src, u_dst, u_status, u_reason in EXPLICIT_UNSUPPORTED_RULES:
+            lines.append(f"| {u_src} | {u_dst} | **{u_status.value}** | {u_reason} |")
+
+        lines.extend(
+            [
+                "",
+                "## Resumo por Categoria",
+                "",
+                "| Categoria | Formatos de entrada | Motor principal | Observações importantes |",
+                "| :--- | :--- | :--- | :--- |",
+            ]
+        )
         by_cat: dict[FormatCategory, list[str]] = {}
         for fmt in FORMATS:
             by_cat.setdefault(fmt.category, []).append(fmt.extension.upper())

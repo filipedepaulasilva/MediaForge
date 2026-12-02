@@ -191,137 +191,164 @@ class VideoEngine(ConversionEngine):
         ) as (temp_path, desired_final):
             ctx.register_temp_path(temp_path)
 
-            cmd: list[str] = [
-                str(ffmpeg_path),
-                "-hide_banner",
-                "-y",
-                "-nostdin",
-                "-loglevel",
-                "error",
-                "-progress",
-                "pipe:1",
-            ]
+            used_backend = HardwareBackend.CPU
+            logical_vcodec = ""
+            allow_fallback = bool(options.get("allow_cpu_fallback", True))
 
-            if start_sec is not None:
-                cmd.extend(["-ss", f"{start_sec:.3f}"])
+            def _build_encode_cmd(force_cpu: bool = False) -> tuple[list[str], HardwareBackend]:
+                c: list[str] = [
+                    str(ffmpeg_path),
+                    "-hide_banner",
+                    "-y",
+                    "-nostdin",
+                    "-loglevel",
+                    "error",
+                    "-progress",
+                    "pipe:1",
+                ]
+                if start_sec is not None:
+                    c.extend(["-ss", f"{start_sec:.3f}"])
+                c.extend(["-i", str(src)])
+                if has_soft_sub and soft_sub_path is not None:
+                    c.extend(["-i", str(soft_sub_path)])
+                if duration_sec is not None:
+                    c.extend(["-t", f"{duration_sec:.3f}"])
 
-            cmd.extend(["-i", str(src)])
+                c.extend(["-map", "0:v:0"])
+                if probe.audio_streams:
+                    if audio_track_idx is not None:
+                        c.extend(["-map", f"0:a:{int(audio_track_idx)}?"])
+                    else:
+                        c.extend(["-map", "0:a:0?"])
+                if has_soft_sub:
+                    c.extend(["-map", "1:0"])
+                elif subtitle_track_idx is not None:
+                    c.extend(["-map", f"0:s:{int(subtitle_track_idx)}?"])
 
-            # Legenda externa soft (muxada como faixa) se informada sem burn-in
+                c.extend(["-map_metadata", "0" if preserve_metadata else "-1"])
+
+                chosen_backend = HardwareBackend.CPU
+                if remux:
+                    c.extend(["-c", "copy"])
+                else:
+                    default_v, default_a = DEFAULT_CONTAINER_CODECS.get(dst_ext, ("h264", "aac"))
+                    nonlocal logical_vcodec
+                    logical_vcodec = str(options.get("video_codec") or default_v).lower()
+                    hw_backend_raw = (
+                        HardwareBackend.CPU.value
+                        if force_cpu
+                        else str(options.get("hardware_backend") or HardwareBackend.AUTO.value)
+                    )
+                    hw_backend = HardwareBackend(hw_backend_raw)
+
+                    v_encoder, chosen_backend, hw_note = self._hw_detector.resolve_video_encoder(
+                        logical_vcodec,
+                        preferred_backend=hw_backend,
+                        allow_cpu_fallback=allow_fallback,
+                    )
+                    if hw_note and hw_note not in warnings:
+                        warnings.append(hw_note)
+
+                    if v_encoder is None:
+                        if (
+                            logical_vcodec in {"h264", "hevc"}
+                            and caps.is_cpu_encoder_usable("mpeg4")
+                            and dst_ext in {"mp4", "mkv", "avi", "mov"}
+                        ):
+                            v_encoder = "mpeg4"
+                            chosen_backend = HardwareBackend.CPU
+                            warnings.append(
+                                f"Encoder {logical_vcodec.upper()} indisponível neste build do FFmpeg; utilizado MPEG-4."
+                            )
+                        else:
+                            raise ConversionError(
+                                f"Codec de vídeo '{logical_vcodec}' não disponível no build atual do FFmpeg.",
+                                details=hw_note,
+                            )
+
+                    c.extend(["-c:v", v_encoder])
+
+                    video_bitrate = options.get("video_bitrate_kbps")
+                    crf = options.get("crf")
+                    if video_bitrate:
+                        c.extend(["-b:v", f"{int(video_bitrate)}k"])
+                    elif crf is not None:
+                        crf_val = max(0, min(51, int(crf)))
+                        if v_encoder in {"libx264", "libx265", "libvpx-vp9", "libvpx", "libsvtav1"}:
+                            c.extend(["-crf", str(crf_val)])
+                            if v_encoder in {"libvpx-vp9", "libvpx"}:
+                                c.extend(["-b:v", "0"])
+                        elif v_encoder.endswith("_nvenc"):
+                            c.extend(["-cq", str(crf_val)])
+                        elif v_encoder.endswith("_amf"):
+                            qp_val = max(16, min(46, crf_val))
+                            c.extend(["-rc", "cqp", "-qp_i", str(qp_val), "-qp_p", str(qp_val)])
+                        elif v_encoder.endswith("_qsv"):
+                            c.extend(["-global_quality", str(crf_val)])
+                        elif v_encoder == "libopenh264":
+                            target_kbps = max(400, int(4500 - (crf_val - 18) * 200))
+                            c.extend(["-b:v", f"{target_kbps}k"])
+                        elif v_encoder in {"mpeg4", "mpeg2video", "wmv2", "libtheora", "flv"}:
+                            qscale = max(2, min(31, int(crf_val / 2)))
+                            c.extend(["-q:v", str(qscale)])
+
+                    if v_encoder in {
+                        "libx264",
+                        "libx265",
+                        "libopenh264",
+                        "mpeg4",
+                        "mpeg2video",
+                        "wmv2",
+                        "flv",
+                        "libtheora",
+                        "libvpx-vp9",
+                        "libvpx",
+                        "libsvtav1",
+                        "h264_nvenc",
+                        "hevc_nvenc",
+                        "h264_amf",
+                        "hevc_amf",
+                        "h264_qsv",
+                        "hevc_qsv",
+                    }:
+                        c.extend(["-pix_fmt", "yuv420p"])
+
+                    fps = options.get("fps")
+                    if fps:
+                        c.extend(["-r", validate_safe_argument(str(fps), field_name="fps")])
+
+                    if vf_filters:
+                        c.extend(["-vf", ",".join(vf_filters)])
+
+                    if probe.audio_streams:
+                        logical_a = str(options.get("audio_codec") or default_a).lower()
+                        a_encoder = self._resolve_audio_encoder(logical_a, caps.ffmpeg_encoders)
+                        c.extend(["-c:a", a_encoder])
+                        a_bitrate = options.get("audio_bitrate_kbps")
+                        if a_bitrate and a_encoder not in {"flac", "pcm_s16le"}:
+                            c.extend(["-b:a", f"{int(a_bitrate)}k"])
+
+                    if has_soft_sub or subtitle_track_idx is not None:
+                        c.extend(["-c:s", "mov_text" if dst_ext in {"mp4", "mov", "m4v"} else "srt"])
+
+                if bool(options.get("faststart", dst_ext in {"mp4", "m4v", "mov"})) and dst_ext in {"mp4", "m4v", "mov"}:
+                    c.extend(["-movflags", "+faststart"])
+
+                c.append(str(temp_path))
+                return c, chosen_backend
+
             soft_sub = options.get("soft_subtitle_path")
+            soft_sub_path: Path | None = None
             has_soft_sub = False
             if soft_sub and not burn_subtitle:
-                sub_p = validate_input_file(Path(str(soft_sub)), strict_signature=False)
-                cmd.extend(["-i", str(sub_p)])
+                soft_sub_path = validate_input_file(Path(str(soft_sub)), strict_signature=False)
                 has_soft_sub = True
 
-            if duration_sec is not None:
-                cmd.extend(["-t", f"{duration_sec:.3f}"])
-
-            # Mapeamento de faixas
             audio_track_idx = options.get("audio_stream_index")
             subtitle_track_idx = options.get("subtitle_stream_index")
-            cmd.extend(["-map", "0:v:0"])
-            if probe.audio_streams:
-                if audio_track_idx is not None:
-                    cmd.extend(["-map", f"0:a:{int(audio_track_idx)}?"])
-                else:
-                    cmd.extend(["-map", "0:a:0?"])
-            if has_soft_sub:
-                cmd.extend(["-map", "1:0"])
-            elif subtitle_track_idx is not None:
-                cmd.extend(["-map", f"0:s:{int(subtitle_track_idx)}?"])
-
-            # Metadados
             preserve_metadata = bool(options.get("preserve_metadata", True))
-            if preserve_metadata:
-                cmd.extend(["-map_metadata", "0"])
-            else:
-                cmd.extend(["-map_metadata", "-1"])
 
-            if remux:
-                cmd.extend(["-c", "copy"])
-            else:
-                # Resolucao real do codec de video
-                default_v, default_a = DEFAULT_CONTAINER_CODECS.get(dst_ext, ("h264", "aac"))
-                logical_vcodec = str(options.get("video_codec") or default_v).lower()
-                hw_backend_raw = str(options.get("hardware_backend") or HardwareBackend.AUTO.value)
-                hw_backend = HardwareBackend(hw_backend_raw)
-                allow_fallback = bool(options.get("allow_cpu_fallback", True))
-
-                v_encoder, _used_backend, hw_note = self._hw_detector.resolve_video_encoder(
-                    logical_vcodec,
-                    preferred_backend=hw_backend,
-                    allow_cpu_fallback=allow_fallback,
-                )
-                if hw_note:
-                    warnings.append(hw_note)
-
-                if v_encoder is None:
-                    # Tenta fallback seguro de conteiner (ex: mpeg4 em build LGPL sem libx264/libopenh264)
-                    if logical_vcodec in {"h264", "hevc"} and caps.has_encoder("mpeg4") and dst_ext in {"mp4", "mkv", "avi", "mov"}:
-                        v_encoder = "mpeg4"
-                        warnings.append(
-                            f"Encoder {logical_vcodec.upper()} indisponível neste build do FFmpeg; utilizado MPEG-4."
-                        )
-                    else:
-                        raise ConversionError(
-                            f"Codec de vídeo '{logical_vcodec}' não disponível no build atual do FFmpeg.",
-                            details=hw_note,
-                        )
-
-                cmd.extend(["-c:v", v_encoder])
-
-                # Parametros de qualidade/bitrate adaptados ao encoder real
-                video_bitrate = options.get("video_bitrate_kbps")
-                crf = options.get("crf")
-                if video_bitrate:
-                    cmd.extend(["-b:v", f"{int(video_bitrate)}k"])
-                elif crf is not None:
-                    crf_val = max(0, min(51, int(crf)))
-                    if v_encoder in {"libx264", "libx265", "libvpx-vp9", "libsvtav1"}:
-                        cmd.extend(["-crf", str(crf_val)])
-                        if v_encoder == "libvpx-vp9":
-                            cmd.extend(["-b:v", "0"])
-                    elif v_encoder.endswith("_nvenc"):
-                        cmd.extend(["-cq", str(crf_val)])
-                    elif v_encoder.endswith("_qsv"):
-                        cmd.extend(["-global_quality", str(crf_val)])
-                    elif v_encoder == "libopenh264":
-                        # libopenh264 usa bitrate alvo
-                        target_kbps = max(400, int(4500 - (crf_val - 18) * 200))
-                        cmd.extend(["-b:v", f"{target_kbps}k"])
-                    elif v_encoder in {"mpeg4", "mpeg2video", "wmv2"}:
-                        qscale = max(2, min(31, int(crf_val / 2)))
-                        cmd.extend(["-q:v", str(qscale)])
-
-                # Formato de pixel padrao seguro para players comuns
-                if v_encoder in {"libx264", "libx265", "libopenh264", "mpeg4", "libvpx-vp9", "libvpx", "h264_nvenc"}:
-                    cmd.extend(["-pix_fmt", "yuv420p"])
-
-                fps = options.get("fps")
-                if fps:
-                    cmd.extend(["-r", validate_safe_argument(str(fps), field_name="fps")])
-
-                if vf_filters:
-                    cmd.extend(["-vf", ",".join(vf_filters)])
-
-                # Codec de audio
-                if probe.audio_streams:
-                    logical_a = str(options.get("audio_codec") or default_a).lower()
-                    a_encoder = self._resolve_audio_encoder(logical_a, caps.ffmpeg_encoders)
-                    cmd.extend(["-c:a", a_encoder])
-                    a_bitrate = options.get("audio_bitrate_kbps")
-                    if a_bitrate and a_encoder not in {"flac", "pcm_s16le"}:
-                        cmd.extend(["-b:a", f"{int(a_bitrate)}k"])
-
-                if has_soft_sub or subtitle_track_idx is not None:
-                    cmd.extend(["-c:s", "mov_text" if dst_ext in {"mp4", "mov", "m4v"} else "srt"])
-
-            if bool(options.get("faststart", dst_ext in {"mp4", "m4v", "mov"})) and dst_ext in {"mp4", "m4v", "mov"}:
-                cmd.extend(["-movflags", "+faststart"])
-
-            cmd.append(str(temp_path))
+            cmd, used_backend = _build_encode_cmd(force_cpu=False)
 
             parser = FfmpegProgressParser(expected_duration)
 
@@ -343,6 +370,35 @@ class VideoEngine(ConversionEngine):
                 on_stdout_line=_on_stdout,
                 on_stderr_line=_on_stderr,
             )
+
+            # Fallback automatico de runtime GPU -> CPU se o encoder de hardware falhar com o arquivo real
+            if (
+                res.returncode != 0
+                and not ctx.is_cancelled
+                and not remux
+                and used_backend != HardwareBackend.CPU
+                and allow_fallback
+            ):
+                logger.warning(
+                    "Encoder GPU (%s) falhou em tempo de execucao para '%s'; alternando para CPU.",
+                    used_backend.value,
+                    src.name,
+                )
+                warnings.append(
+                    f"Aceleração {used_backend.value.upper()} falhou com este vídeo; "
+                    "a conversão foi concluída automaticamente usando CPU."
+                )
+                temp_path.unlink(missing_ok=True)
+                cpu_cmd, used_backend = _build_encode_cmd(force_cpu=True)
+                parser = FfmpegProgressParser(expected_duration)
+                ctx.report_progress(percent=2.0, message="Alternando para CPU...", stage="encoding")
+                res = run_subprocess(
+                    cpu_cmd,
+                    cancel_event=ctx.cancel_event,
+                    on_stdout_line=_on_stdout,
+                    on_stderr_line=_on_stderr,
+                )
+
             if res.returncode != 0:
                 detail = res.stderr.strip()[-400:] if res.stderr else f"Código {res.returncode}"
                 raise ConversionError(

@@ -1,49 +1,41 @@
 # Estado do Projeto — MediaForge
 
-> Documento vivo atualizado ao concluir cada marco relevante para permitir retomada autônoma e rastreabilidade completa.
+> Documento vivo mantido para rastreabilidade completa entre marcos de desenvolvimento.
 
 ## Resumo Atual
-- **Versão atual**: `0.1.0-alpha` (`0.1.0a1`)
-- **Marco atual**: `M2 — Interface Desktop PySide6` (iniciando após conclusão verificada de M1)
-- **Status geral**: M0 e M1 concluídos com 25/25 testes aprovados, `ruff` zerado e `mypy` zerado.
+- **Versão atual**: `1.0.0-rc.1` (`1.0.0rc1` PEP 440)
+- **Marco atual**: `M9 — Auditoria Final, Empacotamento e Sincronização GitHub` (**Concluído**)
+- **Repositório remoto**: `https://github.com/filipedepaulasilva/MediaForge.git` (branch `main`)
+- **Status geral**: Todos os marcos **M0 a M9** concluídos e validados com **97/97 testes aprovados**, **85.35%** de cobertura global (**94.1%** em `security/`), `ruff` 0, `mypy` 0, `bandit` 0, `pip-audit` 0, e artefatos reais gerados (executável `--onedir`, portátil ZIP e instalador Inno Setup).
 
-## Ambiente Detectado (M0)
-- **Sistema Operacional**: Windows 11 x64 (`Microsoft Windows NT 10.0.26300.0`)
-- **CPUs lógicas**: 12
-- **Python disponível**: Python 3.14.8 (sistema), Python 3.11.9 (local), `uv 0.12.23`
-- **Git**: `git version 2.56.0.windows.2`
-- **Node.js**: `v24.21.0` (`C:\Program Files\nodejs\node.exe`)
-- **Ferramentas externas no PATH inicial**:
-  - `ffmpeg` / `ffprobe`: ausentes no PATH (serão baixados localmente em `.tools/` de fonte oficial BtbN para testes reais de integração)
-  - `deno`: ausente no PATH (será baixado localmente em `.tools/` de release oficial `denoland/deno` + suporte a Node.js >= 20 já presente)
-  - `soffice`, `pandoc`, `tesseract`, `7z`, `ebook-convert`, `magick`, `ISCC`: ausentes no PATH (módulos suportam execução nativa offline quando possível e degradação elegante quando opcionais ausentes; Inno Setup será avaliado em M8)
+## Ambiente Validado
+- **Sistema Operacional**: Windows 11 x64 (`10.0.26300`)
+- **Hardware**: 12 CPUs lógicas, 15.32 GB RAM; aceleração GPU FFmpeg validada em teste real: `CPU, NVENC, AMF` (recomendado: `NVENC`)
+- **Python**: CPython `3.14.7` gerenciado via `uv` (`uv.lock` + `requirements.lock`)
+- **Ferramentas locais em `.tools/` (ignoradas pelo Git)**:
+  - FFmpeg / FFprobe `win64-lgpl-shared` (`BtbN/FFmpeg-Builds`, `N-129461-ga2c031c450`)
+  - Deno `v2.9.8` (MIT, verificado por SHA-256)
+  - Inno Setup `7.1.1` (`ISCC.exe`, instalação local por usuário)
+- **Ferramentas opcionais não instaladas localmente**: LibreOffice, Pandoc, Tesseract, 7-Zip, Calibre, ImageMagick (integração e degradação graciosa validadas via testes unitários e mocks).
 
-## Decisões Técnicas Registradas
-1. **Python & Gerenciamento de Dependências**: `uv` com `.venv` local e `uv.lock` + exportação de `requirements.lock` para reprodutibilidade.
-2. **Licenciamento Seguro**: Código próprio sob **MIT**; empacotamento PyInstaller **`--onedir`** para conformidade com `PySide6` (LGPLv3) e `py7zr` (LGPLv2.1+); exclusão deliberada de `ebooklib` (AGPLv3) em favor de parser EPUB próprio (stdlib + `defusedxml`) + Calibre CLI opcional.
-3. **yt-dlp moderno**: Uso de `yt-dlp[default]` (inclui `yt-dlp-ejs` localmente, sem habilitar `--remote-components` arbitrários) com suporte configurável a Deno (preferencial) e Node.js >= 20 via `--js-runtimes`.
-4. **SVG sem dependências nativas pesadas**: Rasterização de SVG feita via `PySide6.QtSvg.QSvgRenderer`, evitando dependências GTK/Cairo no Windows.
+## Decisões Técnicas Consolidadas
+1. **Dependências reproduzíveis**: `uv.lock` + `requirements.lock`, `45` pacotes Python de runtime e `50` exclusivos de desenvolvimento/build, zero vulnerabilidades (`pip-audit`).
+2. **Conformidade de Licenças**: código próprio em **MIT**; empacotamento PyInstaller **`--onedir`** para conformidade LGPLv3 (`PySide6`) e LGPLv2.1 (`py7zr`); zero dependências GPL/AGPL no bundle Python (`mutagen` e `ebooklib` explicitamente excluídos); FFmpeg exclusivamente `win64-lgpl-shared` + Deno MIT.
+3. **Downloader moderno**: `yt-dlp` 2026.11.23 + `yt-dlp-ejs` 0.8.0 local + Deno/Node.js, sem `remote_components`, sem `cookiesfrombrowser`, bloqueio explícito de DRM/paywalls/protocolos inseguros.
+4. **Arquitetura limpa**: matriz única em `src/mediaforge/core/format_registry.py` sincronizada em `docs/FORMAT_COMPATIBILITY.md`; UI PySide6 desacoplada executando trabalho pesado via `TaskManager` e `qt_bridge`.
 
-## Etapas Concluídas
-- [x] Inspeção inicial do workspace, SO, Python, Git e ferramentas externas.
-- [x] Consulta de documentação oficial (`yt-dlp` EJS/Deno, PySide6 LGPLv3 + PyInstaller `--onedir`, BtbN FFmpeg builds, licenças PyPI).
-- [x] Criação de `.gitignore`, `pyproject.toml`, `AGENTS.md`, `docs/ARCHITECTURE.md`, `docs/PROJECT_STATE.md`.
-- [x] Inicialização Git (`main`) e `.venv` Python 3.14.7 com `uv.lock` sem dependências GPL (`mutagen` removido).
-- [x] M1 — Fundação completa (`core`, `models`, `security`, `storage`, `services`: `TaskManager`, `DependencyManager`, `HardwareDetector`, `UpdateService`) com 25/25 testes unitários e de segurança aprovados, `ruff` e `mypy` limpos.
+## Marcos Concluídos
+- [x] **M0**: Auditoria inicial, arquitetura, decisões de licenciamento e ambiente reproduzível.
+- [x] **M1**: Fundação (`core`, `models`, `security`, `storage`, `services`: `TaskManager`, `DependencyManager`, `HardwareDetector`, `UpdateService`).
+- [x] **M2**: Interface desktop PySide6 (identidade própria SVG/ICO, temas Claro/Escuro/Auto, i18n `pt_BR`/`en_US`, 11 módulos completos e capturas reais).
+- [x] **M3**: Motores multimídia e imagem reais (FFmpeg/FFprobe, vídeo, áudio, imagens, presets, lote, GPU validada).
+- [x] **M4**: MediaForge Downloader (`yt-dlp` + `yt-dlp-ejs` + Deno/Node, política de URLs, formatos, playlists, progresso e testes HTTP locais).
+- [x] **M5**: Documentos, planilhas, apresentações, PDF (16 recursos), OCR (Tesseract), arquivos compactados (com defesa Zip Slip/bombs), e-books (EPUB3 nativo) e legendas.
+- [x] **M6**: Integração completa (histórico, configurações, gerenciador de dependências, hardware real, verificador seguro de atualizações apontando para `filipedepaulasilva/MediaForge`).
+- [x] **M7**: Auditoria de testes (95+2=97 aprovados, 85.35% cobertura, 94.1% segurança), Bandit 0, pip-audit 0, benchmarks reais e SBOM CycloneDX 1.5.
+- [x] **M8**: Empacotamento Windows x64 (`MediaForge.exe`, `portable.zip`, `setup.exe`, `SHA256SUMS.txt`), documentação completa e workflows GitHub Actions (`ci.yml`, `build-windows.yml`, `release.yml`).
+- [x] **M9**: Testes E2E nos artefatos empacotados, auditoria final (`reports/FINAL_AUDIT.md`), configuração do remoto GitHub e sincronização na branch `main`.
 
-## Etapas Pendentes
-- [ ] M2 — Interface PySide6 (identidade visual, tema, i18n, 11 páginas, widgets, testes GUI).
-- [ ] M3 — Motores multimídia (FFmpeg/FFprobe, vídeo, áudio, imagens, presets, lote, testes reais).
-- [ ] M4 — Downloader (`yt-dlp`, JS runtime, análise, formatos, playlists, progresso, testes).
-- [ ] M5 — Documentos, planilhas, apresentações, PDF, OCR, arquivos compactados, e-books, legendas.
-- [ ] M6 — Integração final (histórico, configurações, Dependency Manager, detecção GPU real, updater).
-- [ ] M7 — Auditoria completa (unit, integration, gui, security, performance, licenças, cobertura >= 85%).
-- [ ] M8 — Empacotamento e distribuição (PyInstaller `--onedir`, instalador Inno Setup, portable ZIP, SHA-256, SBOM, GitHub Actions, docs).
-- [ ] M9 — Validação final e relatório consolidado.
-
-## Próxima Tarefa Concreta
-Inicializar o repositório Git, criar o ambiente virtual Python com todas as dependências resolvidas e travadas (`uv.lock`), e obter FFmpeg/FFprobe + Deno portáteis em `.tools/` (fora do versionamento) para viabilizar testes reais desde o início.
-
-## Impedimentos / Observações
-- Escrita em `.git` dentro do sandbox Windows retornou `Permission denied`; comandos `git` de escrita e downloads de rede exigem `BypassSandbox: true`.
-- `Get-CimInstance` foi bloqueado pelo sandbox; coleta de hardware (GPU/RAM/CPU) para benchmark será feita via Python/Win32 ou no M7 fora do sandbox se autorizado.
+## Pendências para Promoção de `1.0.0-rc.1` para `1.0.0`
+- Validação manual pelo mantenedor em máquina Windows 10/11 (instalador interativo + portátil + teste ao vivo no YouTube com mídia pública autorizada).
+- Publicação manual da Release oficial no GitHub após aprovação do mantenedor (workflow `.github/workflows/release.yml` cria apenas Draft Release).

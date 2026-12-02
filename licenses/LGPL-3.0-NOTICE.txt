@@ -1,0 +1,22 @@
+GNU LESSER GENERAL PUBLIC LICENSE — Version 3 (LGPL-3.0-only) Notice
+
+MediaForge uses Qt for Python (PySide6 / shiboken6), which is licensed under
+the GNU Lesser General Public License version 3 (LGPL-3.0-only).
+
+Official license texts:
+- LGPL-3.0: https://www.gnu.org/licenses/lgpl-3.0.txt
+- GPL-3.0:  https://www.gnu.org/licenses/gpl-3.0.txt
+
+Corresponding source code for Qt / PySide6:
+- https://code.qt.io/cgit/pyside/pyside-setup.git/
+- https://download.qt.io/official_releases/qt/
+
+Compliance & Relinking / Replacement Notice:
+MediaForge binary distributions for Windows are built using PyInstaller
+`--onedir` mode so that Qt/PySide6 dynamic libraries (`.dll` / `.pyd`) remain
+uncompressed and replaceable in the application directory. The complete
+PyInstaller specification (`installer/mediaforge.spec`) and build instructions
+(`docs/BUILD.md`) are distributed publicly in the MediaForge repository so that
+any user can replace or recombine the LGPLv3 libraries with modified versions.
+Nothing in MediaForge's MIT license prohibits reverse engineering for debugging
+modifications to the LGPLv3 libraries.

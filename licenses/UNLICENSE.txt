@@ -1,0 +1,8 @@
+The Unlicense (yt-dlp and yt-dlp-ejs)
+
+This is free and unencumbered software released into the public domain.
+Official text: https://unlicense.org/
+
+Used by:
+- yt-dlp: https://github.com/yt-dlp/yt-dlp
+- yt-dlp-ejs (Unlicense AND MIT AND ISC): https://github.com/yt-dlp/ejs

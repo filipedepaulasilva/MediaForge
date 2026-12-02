@@ -1,0 +1,14 @@
+GNU LESSER GENERAL PUBLIC LICENSE — Version 2.1 (LGPL-2.1-or-later) Notice
+
+MediaForge uses:
+- py7zr (LGPL-2.1-or-later): https://github.com/miurahr/py7zr
+- FFmpeg / FFprobe LGPL-shared builds (LGPL-2.1-or-later), when obtained via
+  the Dependency Manager or accompanied in LGPL-shared form:
+  - Source code: https://ffmpeg.org/download.html
+  - Official Windows builds: https://github.com/BtbN/FFmpeg-Builds
+
+Official license text:
+- https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt
+
+Dynamic libraries (`.dll` / `.pyd`) remain separate and replaceable in `--onedir`
+distributions. GPL builds of FFmpeg are NOT bundled by default in MediaForge.

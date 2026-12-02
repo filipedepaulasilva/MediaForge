@@ -1,0 +1,1 @@
+"""Utilitarios auxiliares do MediaForge."""

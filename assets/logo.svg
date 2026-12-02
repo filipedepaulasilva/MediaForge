@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <linearGradient id="mfBg" x1="20" y1="16" x2="236" y2="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1D4ED8"/>
+      <stop offset="55%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <linearGradient id="mfSpark" x1="78" y1="64" x2="188" y2="188" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FBBF24"/>
+      <stop offset="100%" stop-color="#F97316"/>
+    </linearGradient>
+    <linearGradient id="mfSurface" x1="56" y1="56" x2="200" y2="200" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.98"/>
+      <stop offset="100%" stop-color="#DBEAFE" stop-opacity="0.92"/>
+    </linearGradient>
+  </defs>
+  <rect x="14" y="14" width="228" height="228" rx="52" fill="url(#mfBg)"/>
+  <rect x="16" y="16" width="224" height="224" rx="50" stroke="#93C5FD" stroke-opacity="0.28" stroke-width="2"/>
+  <path d="M56 176V84C56 77.4 61.4 72 68 72H82L128 128L174 72H188C194.6 72 200 77.4 200 84V176H172V116L134.8 161.2C131.3 165.5 124.7 165.5 121.2 161.2L84 116V176H56Z" fill="url(#mfSurface)"/>
+  <path d="M128 194L154 166H139V148H117V166H102L128 194Z" fill="url(#mfSpark)"/>
+  <circle cx="128" cy="64" r="10" fill="url(#mfSpark)"/>
+</svg>

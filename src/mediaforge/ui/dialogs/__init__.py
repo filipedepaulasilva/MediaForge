@@ -1,0 +1,1 @@
+"""Dialogos modais do MediaForge."""

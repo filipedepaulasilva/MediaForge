@@ -9,6 +9,7 @@ from PySide6.QtSvgWidgets import QSvgWidget
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPlainTextEdit, QVBoxLayout, QWidget
 
 from mediaforge import __app_name__, __license__, __slogan__, __version__
+from mediaforge.core.constants import APP_REPOSITORY_URL
 from mediaforge.services.app_context import AppContext
 from mediaforge.ui.widgets.page_header import PageHeader
 
@@ -48,6 +49,7 @@ class AboutPage(QWidget):
         mode = "Portátil" if ctx.paths.is_portable else "Instalado (por usuário)"
         details = QLabel(
             f"Licença do código próprio: {__license__}\n"
+            f"Repositório oficial: {APP_REPOSITORY_URL}\n"
             f"Modo de operação: {mode}\n"
             f"Diretório de dados: {ctx.paths.data_dir}\n"
             "Privacidade: 100% local, sem anúncios, sem contas obrigatórias, sem telemetria e sem envio de arquivos."

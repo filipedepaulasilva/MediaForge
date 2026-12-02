@@ -5,11 +5,11 @@ from __future__ import annotations
 import logging
 import tempfile
 import urllib.parse
-import urllib.request
 from pathlib import Path
 from typing import Any
 
 import pypdfium2 as pdfium
+import requests
 from pypdf import PdfReader, PdfWriter
 
 from mediaforge.core.errors import ConversionError, SecurityError, ValidationError
@@ -71,13 +71,19 @@ class OcrEngine:
             raise SecurityError("URL de pacote de idioma OCR inválida.")
 
         dest = self._dep_manager.get_tessdata_dir() / f"{code}.traineddata"
-        req = urllib.request.Request(  # noqa: S310
-            url,
-            headers={"User-Agent": "MediaForge-OCR/1.0"},
-        )
-        with urllib.request.urlopen(req, timeout=60) as resp, dest.open("wb") as out:  # noqa: S310
-            while chunk := resp.read(128 * 1024):
-                out.write(chunk)
+        with (
+            requests.get(
+                url,
+                headers={"User-Agent": "MediaForge-OCR/1.0"},
+                timeout=60,
+                stream=True,
+            ) as resp,
+            dest.open("wb") as out,
+        ):
+            resp.raise_for_status()
+            for chunk in resp.iter_content(chunk_size=128 * 1024):
+                if chunk:
+                    out.write(chunk)
         return dest
 
     def run_ocr(

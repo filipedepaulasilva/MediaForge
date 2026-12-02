@@ -6,6 +6,7 @@ from dataclasses import asdict, dataclass, field
 from typing import Any
 
 from mediaforge.core.constants import (
+    APP_REPOSITORY_SLUG,
     DEFAULT_MAX_CONCURRENT_TASKS,
     MAX_CONCURRENT_TASKS,
     MIN_CONCURRENT_TASKS,
@@ -26,7 +27,7 @@ class AppSettings:
     hardware_backend: str = HardwareBackend.AUTO.value
     allow_cpu_fallback: bool = True
     check_updates_on_startup: bool = False
-    update_repo_slug: str = ""
+    update_repo_slug: str = APP_REPOSITORY_SLUG
     enable_local_notifications: bool = True
     preserve_metadata_default: bool = True
     csv_formula_protection: bool = True

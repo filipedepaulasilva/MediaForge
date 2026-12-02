@@ -2,13 +2,12 @@
 
 from __future__ import annotations
 
-import json
 import re
 import urllib.parse
-import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
 
+import requests
 from packaging.version import InvalidVersion, Version
 
 from mediaforge import __pep440_version__, __version__
@@ -85,16 +84,17 @@ class UpdateService:
             )
 
         api_url = f"https://api.github.com/repos/{self._repo_slug}/releases/latest"
-        req = urllib.request.Request(
-            api_url,
-            headers={
-                "Accept": "application/vnd.github+json",
-                "User-Agent": "MediaForge-UpdateChecker/1.0",
-            },
-        )
         try:
-            with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310
-                data = json.loads(resp.read().decode("utf-8"))
+            resp = requests.get(
+                api_url,
+                headers={
+                    "Accept": "application/vnd.github+json",
+                    "User-Agent": "MediaForge-UpdateChecker/1.0",
+                },
+                timeout=timeout,
+            )
+            resp.raise_for_status()
+            data = resp.json()
         except Exception as exc:
             return UpdateCheckResult(
                 installed_version=__version__,
@@ -160,13 +160,19 @@ class UpdateService:
         safe_name = Path(asset.name).name
         target = destination_dir / safe_name
 
-        req = urllib.request.Request(  # noqa: S310
-            asset.download_url,
-            headers={"User-Agent": "MediaForge-UpdateChecker/1.0"},
-        )
-        with urllib.request.urlopen(req, timeout=180) as resp, target.open("wb") as out:  # noqa: S310
-            while chunk := resp.read(256 * 1024):
-                out.write(chunk)
+        with (
+            requests.get(
+                asset.download_url,
+                headers={"User-Agent": "MediaForge-UpdateChecker/1.0"},
+                timeout=180,
+                stream=True,
+            ) as resp,
+            target.open("wb") as out,
+        ):
+            resp.raise_for_status()
+            for chunk in resp.iter_content(chunk_size=256 * 1024):
+                if chunk:
+                    out.write(chunk)
 
         if expected_sha256 and not verify_sha256(target, expected_sha256):
             target.unlink(missing_ok=True)

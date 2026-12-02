@@ -470,11 +470,9 @@ class ArchiveEngine(ConversionEngine):
                 validated = validate_archive_members(metas, dest_root, limits=limits)
                 with tempfile.TemporaryDirectory(prefix="mf_7z_") as stage_dir:
                     stage = Path(stage_dir)
-                    if selected:
-                        z7.extract(path=stage, targets=list(selected))
-                    else:
-                        # Todas as entradas ja foram auditadas por validate_archive_members
-                        z7.extractall(path=stage)  # noqa: S202
+                    target_names = [m.name for m, _ in validated if not m.is_dir]
+                    if target_names:
+                        z7.extract(path=stage, targets=target_names)
                     for meta, target_path in validated:
                         if meta.is_dir:
                             target_path.mkdir(parents=True, exist_ok=True)

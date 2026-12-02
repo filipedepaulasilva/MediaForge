@@ -48,11 +48,14 @@ def open_path_in_explorer(path: Path) -> bool:
             return False
 
     if os.name == "nt":
+        explorer = Path(os.environ.get("WINDIR", r"C:\Windows")) / "explorer.exe"
+        if not explorer.is_file():
+            return False
         try:
             if resolved.is_file():
-                subprocess.Popen(["explorer.exe", f"/select,{resolved}"], shell=False)
+                subprocess.Popen([str(explorer), f"/select,{resolved}"], shell=False)
             else:
-                subprocess.Popen(["explorer.exe", str(resolved)], shell=False)
+                subprocess.Popen([str(explorer), str(resolved)], shell=False)
             return True
         except OSError:
             return False

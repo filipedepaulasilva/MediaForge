@@ -69,6 +69,10 @@ class AsyncCallRunnable(QRunnable):
             self.signals.finished.emit()
 
 
+# Mantem referencia viva aos runnables e seus QObjects de sinais ate concluirem (evita GC prematuro no PySide6)
+_ACTIVE_RUNNABLES: set[AsyncCallRunnable] = set()
+
+
 def run_in_background(
     fn: Callable[[], Any],
     *,
@@ -78,11 +82,17 @@ def run_in_background(
 ) -> AsyncCallRunnable:
     """Agenda execucao assincrona no QThreadPool global com callbacks na thread principal."""
     runnable = AsyncCallRunnable(fn)
+    _ACTIVE_RUNNABLES.add(runnable)
+
+    def _cleanup() -> None:
+        _ACTIVE_RUNNABLES.discard(runnable)
+        if on_finished is not None:
+            on_finished()
+
     if on_success is not None:
         runnable.signals.succeeded.connect(on_success)
     if on_error is not None:
         runnable.signals.failed.connect(on_error)
-    if on_finished is not None:
-        runnable.signals.finished.connect(on_finished)
+    runnable.signals.finished.connect(_cleanup)
     QThreadPool.globalInstance().start(runnable)
     return runnable

@@ -8,11 +8,12 @@ import re
 import shutil
 import tempfile
 import urllib.parse
-import urllib.request
 import zipfile
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
+
+import requests
 
 from mediaforge.core.errors import DependencyMissingError, SecurityError, ValidationError
 from mediaforge.core.paths import AppPaths
@@ -522,14 +523,21 @@ class DependencyManager:
             if progress_cb:
                 progress_cb(5.0, f"Baixando {dep_key} de fonte oficial...")
 
-            req = urllib.request.Request(  # noqa: S310
-                url,
-                headers={"User-Agent": "MediaForge-DependencyManager/1.0"},
-            )
-            with urllib.request.urlopen(req, timeout=120) as resp, zip_path.open("wb") as out:  # noqa: S310
+            with (
+                requests.get(
+                    url,
+                    headers={"User-Agent": "MediaForge-DependencyManager/1.0"},
+                    timeout=120,
+                    stream=True,
+                ) as resp,
+                zip_path.open("wb") as out,
+            ):
+                resp.raise_for_status()
                 total = int(resp.headers.get("Content-Length") or 0)
                 downloaded = 0
-                while chunk := resp.read(256 * 1024):
+                for chunk in resp.iter_content(chunk_size=256 * 1024):
+                    if not chunk:
+                        continue
                     out.write(chunk)
                     downloaded += len(chunk)
                     if progress_cb and total > 0:

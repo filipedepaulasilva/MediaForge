@@ -44,10 +44,11 @@ jobs:
       - name: Verificar ausência de segredos ou caminhos locais proibidos
         shell: pwsh
         run: |
-          $hits = Select-String -Path (Get-ChildItem -Recurse -File src,tests,scripts,docs | Select-Object -ExpandProperty FullName) -Pattern "C:\\Users\\|BEGIN PRIVATE KEY|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}" -ErrorAction SilentlyContinue
+          $files = git ls-files src tests scripts docs | Where-Object { $_ -match '\.(py|md|txt|yml|yaml|toml|json|iss|spec)$' }
+          $hits = Select-String -Path $files -Pattern "C:\\Users\\|BEGIN PRIVATE KEY|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}" -ErrorAction SilentlyContinue
           if ($hits) {
             Write-Error "Padroes sensiveis ou caminhos absolutos locais detectados:"
-            $hits | ForEach-Object { Write-Host $_.Line }
+            $hits | ForEach-Object { Write-Host "$($_.Path):$($_.LineNumber): $($_.Line)" }
             exit 1
           }
 

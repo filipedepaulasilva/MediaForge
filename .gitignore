@@ -1,0 +1,75 @@
+# Ambientes virtuais e Python
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+*.egg
+.python-version.local
+
+# Ferramentas externas baixadas localmente (nao versionar binarios)
+.tools/
+vendor/
+bin/
+tools_cache/
+
+# Builds, empacotamento e artefatos de distribuicao
+build/
+dist/
+release/
+output/
+*.spec.bak
+*.exe
+*.msi
+*.zip
+*.7z
+*.tar.gz
+!tests/fixtures/static/**
+
+# Testes, cobertura e linters
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+junit.xml
+
+# Dados locais, logs, configuracoes pessoais e bancos de dados
+*.log
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+logs/
+tmp/
+temp/
+.cache/
+.local_data/
+downloads/
+mediaforge_portable_data/
+
+# Segredos e credenciais (nunca versionar)
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+secrets.*
+credentials.*
+
+# IDEs e sistema operacional
+.vscode/
+.idea/
+*.swp
+*.swo
+Thumbs.db
+Desktop.ini
+.DS_Store

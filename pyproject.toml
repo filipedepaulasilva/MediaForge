@@ -1,0 +1,176 @@
+[build-system]
+requires = ["setuptools>=75.0.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mediaforge"
+version = "0.1.0a1"
+description = "Central desktop open source de conversao universal, ferramentas multimidia/PDF e download local autorizado."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.12,<3.15"
+authors = [
+    { name = "MediaForge Contributors" }
+]
+keywords = [
+    "ffmpeg",
+    "yt-dlp",
+    "converter",
+    "downloader",
+    "pdf",
+    "pyside6",
+    "desktop",
+    "multimedia",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Win32 (MS Windows)",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: Microsoft :: Windows :: Windows 10",
+    "Operating System :: Microsoft :: Windows :: Windows 11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Multimedia :: Video :: Conversion",
+    "Topic :: Multimedia :: Sound/Audio :: Conversion",
+    "Topic :: Utilities",
+]
+dependencies = [
+    "PySide6>=6.8.0",
+    "yt-dlp>=2025.1.0",
+    "yt-dlp-ejs>=0.5.0",
+    "certifi>=2025.1.0",
+    "requests>=2.32.0",
+    "urllib3>=2.2.0",
+    "websockets>=13.0",
+    "brotli>=1.1.0",
+    "Pillow>=11.0.0",
+    "pillow-heif>=0.21.0",
+    "pypdf>=5.0.0",
+    "pypdfium2>=4.30.0",
+    "reportlab>=4.2.0",
+    "python-docx>=1.1.2",
+    "openpyxl>=3.1.5",
+    "python-pptx>=1.0.2",
+    "pysubs2>=1.7.3",
+    "charset-normalizer>=3.4.0",
+    "markdown>=3.7",
+    "beautifulsoup4>=4.12.3",
+    "defusedxml>=0.7.1",
+    "py7zr>=0.22.0",
+    "pyzipper>=0.3.6",
+    "psutil>=6.1.0",
+    "packaging>=24.2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-qt>=4.4.0",
+    "pytest-cov>=6.0.0",
+    "ruff>=0.8.0",
+    "mypy>=1.13.0",
+    "bandit>=1.8.0",
+    "pip-audit>=2.7.0",
+    "pyinstaller>=6.11.0",
+    "pyinstaller-hooks-contrib>=2025.1",
+    "types-beautifulsoup4>=4.12.0",
+    "types-Markdown>=3.7.0",
+    "types-defusedxml>=0.7.0",
+    "types-psutil>=6.1.0",
+    "types-reportlab>=4.2.0",
+]
+
+[project.gui-scripts]
+mediaforge = "mediaforge.app:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+mediaforge = ["resources/**/*"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 110
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = [
+    "E",
+    "F",
+    "I",
+    "N",
+    "W",
+    "UP",
+    "B",
+    "A",
+    "C4",
+    "DTZ",
+    "ISC",
+    "PIE",
+    "PT",
+    "Q",
+    "RET",
+    "SIM",
+    "TID",
+    "ARG",
+    "S",
+]
+ignore = [
+    "E501",  # formatado por ruff format; strings de UI/i18n podem exceder 110 chars
+    "S101",  # assert usado em testes e invariantes internas
+    "S603",  # subprocess sempre usa lista estruturada e binarios validados pelo SubprocessRunner
+    "S607",  # resolucao de binarios passa pelo DependencyManager
+    "N802",  # metodos sobrescritos do Qt seguem camelCase (ex: dragEnterEvent, closeEvent)
+    "N815",  # atributos Qt
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["S105", "S106", "S108", "ARG001", "ARG002"]
+"src/mediaforge/ui/**/*.py" = ["ARG002"]
+
+[tool.mypy]
+python_version = "3.12"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+no_implicit_optional = true
+check_untyped_defs = true
+ignore_missing_imports = true
+mypy_path = "src"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+    "unit: testes unitarios rapidos e isolados",
+    "integration: testes de integracao usando motores reais",
+    "security: testes de seguranca e entradas maliciosas",
+    "gui: testes de interface PySide6 via pytest-qt",
+    "e2e: testes ponta a ponta e validacao de empacotamento",
+    "slow: testes mais longos ou benchmarks",
+]
+qt_api = "pyside6"
+
+[tool.coverage.run]
+source = ["src/mediaforge"]
+branch = true
+omit = [
+    "src/mediaforge/__main__.py",
+]
+
+[tool.coverage.report]
+show_missing = true
+precision = 1
+exclude_lines = [
+    "pragma: no cover",
+    "if TYPE_CHECKING:",
+    "if __name__ == .__main__.:",
+    "@abstractmethod",
+]
+
+[tool.bandit]
+exclude_dirs = ["tests", ".venv", "build", "dist", ".tools"]
+skips = ["B101", "B404", "B603"]

@@ -1,0 +1,60 @@
+name: CI — Qualidade, Testes e Segurança
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality-and-tests:
+    name: Lint, Tipagem, Testes e Segurança (Windows x64)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout seguro
+        uses: actions/checkout@v4
+
+      - name: Instalar uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Instalar dependências reproduzíveis
+        run: uv sync --frozen --extra dev
+
+      - name: Verificar formatação e lint (Ruff)
+        run: uv run ruff check src tests scripts
+
+      - name: Verificar tipagem estática (Mypy)
+        run: uv run mypy src
+
+      - name: Análise de segurança SAST (Bandit)
+        run: uv run bandit -c pyproject.toml -r src
+
+      - name: Auditoria de vulnerabilidades (pip-audit)
+        run: uv run pip-audit --desc off
+
+      - name: Verificar ausência de segredos ou caminhos locais proibidos
+        shell: pwsh
+        run: |
+          $hits = Select-String -Path (Get-ChildItem -Recurse -File src,tests,scripts,docs | Select-Object -ExpandProperty FullName) -Pattern "C:\\Users\\|BEGIN PRIVATE KEY|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}" -ErrorAction SilentlyContinue
+          if ($hits) {
+            Write-Error "Padroes sensiveis ou caminhos absolutos locais detectados:"
+            $hits | ForEach-Object { Write-Host $_.Line }
+            exit 1
+          }
+
+      - name: Baixar ferramentas essenciais oficiais LGPL/MIT (FFmpeg LGPL + Deno)
+        run: uv run python scripts/bootstrap_dev_tools.py
+
+      - name: Executar suíte de testes com cobertura
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: uv run pytest --ignore=tests/e2e --cov=mediaforge --cov-report=term-missing --cov-fail-under=85

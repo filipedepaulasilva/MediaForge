@@ -1,0 +1,71 @@
+name: Release Windows x64 (Draft Manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag de versão (ex.: v1.0.0-rc.1 ou v1.0.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  verify-and-draft-release:
+    name: Verificar Qualidade, Empacotar e Criar Draft Release
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Instalar uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Instalar dependências
+        run: uv sync --frozen --extra dev
+
+      - name: Baixar ferramentas essenciais oficiais LGPL/MIT e gerar SBOM
+        run: |
+          uv run python scripts/bootstrap_dev_tools.py
+          uv run python scripts/generate_sbom_and_licenses.py
+
+      - name: Gate obrigatório de qualidade e segurança
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          uv run ruff check src tests scripts
+          uv run mypy src
+          uv run bandit -c pyproject.toml -r src
+          uv run pip-audit --desc off
+          uv run pytest --ignore=tests/e2e --cov=mediaforge --cov-fail-under=85
+
+      - name: Instalar Inno Setup
+        shell: pwsh
+        run: choco install innosetup -y --no-progress
+
+      - name: Construir artefatos de distribuição
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: uv run python scripts/build_release.py
+
+      - name: Executar testes E2E no aplicativo empacotado e portátil
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: uv run pytest tests/e2e/test_packaged_app.py -v
+
+      - name: Criar Draft Release no GitHub (revisão humana obrigatória antes de publicar)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag }}
+          name: "MediaForge ${{ inputs.tag }}"
+          draft: true
+          prerelease: ${{ contains(inputs.tag, '-') }}
+          generate_release_notes: true
+          files: |
+            dist/release/MediaForge-v*-windows-x64-setup.exe
+            dist/release/MediaForge-v*-windows-x64-portable.zip
+            dist/release/SHA256SUMS.txt
+            dist/release/sbom-cyclonedx.json

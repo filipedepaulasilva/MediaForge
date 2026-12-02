@@ -1,0 +1,46 @@
+name: Relato de Bug
+description: Reporte um erro ou comportamento inesperado no MediaForge
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado por ajudar a melhorar o MediaForge! Não inclua arquivos confidenciais, senhas ou dados pessoais no relato.
+  - type: textarea
+    id: description
+    attributes:
+      label: Descrição do problema
+      description: Explique de forma clara o que aconteceu e o que você esperava.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Passos para reproduzir
+      placeholder: |
+        1. Abra o MediaForge na tela '...'
+        2. Selecione o arquivo/URL '...'
+        3. Clique em '...'
+        4. Veja o erro '...'
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versão do MediaForge e modalidade
+      placeholder: "Ex.: v1.0.0-rc.1 (Instalador ou Portátil)"
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Sistema Operacional
+      placeholder: "Ex.: Windows 11 24H2 x64"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Mensagem de erro ou trecho de log (sem dados pessoais)
+      render: text

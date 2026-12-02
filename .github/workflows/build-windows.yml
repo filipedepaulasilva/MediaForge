@@ -1,0 +1,61 @@
+name: Build Windows x64 (Instalador + Portátil)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "installer/**"
+      - "pyproject.toml"
+      - "uv.lock"
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    name: Build PyInstaller --onedir, Portátil ZIP e Instalador Inno Setup
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Instalar uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Instalar dependências reproduzíveis
+        run: uv sync --frozen --extra dev
+
+      - name: Instalar Inno Setup 6
+        shell: pwsh
+        run: choco install innosetup -y --no-progress
+
+      - name: Baixar ferramentas essenciais oficiais LGPL/MIT (FFmpeg LGPL + Deno)
+        run: uv run python scripts/bootstrap_dev_tools.py
+
+      - name: Gerar SBOM CycloneDX e relatório de licenças
+        run: uv run python scripts/generate_sbom_and_licenses.py
+
+      - name: Gerar executável, versão portátil, instalador e SHA-256
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: uv run python scripts/build_release.py
+
+      - name: Executar testes E2E no aplicativo empacotado e portátil
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: uv run pytest tests/e2e/test_packaged_app.py -v
+
+      - name: Enviar artefatos para inspeção
+        uses: actions/upload-artifact@v4
+        with:
+          name: mediaforge-windows-x64-artifacts
+          path: |
+            dist/release/MediaForge-v*-windows-x64-setup.exe
+            dist/release/MediaForge-v*-windows-x64-portable.zip
+            dist/release/SHA256SUMS.txt
+            dist/release/sbom-cyclonedx.json
+          retention-days: 14

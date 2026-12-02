@@ -1,0 +1,25 @@
+name: Sugestão de Recurso
+description: Proponha uma melhoria ou novo recurso para o MediaForge
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Qual problema ou necessidade este recurso resolve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Solução proposta
+      description: Descreva o comportamento esperado mantendo o princípio local-first e sem telemetria.
+    validations:
+      required: true
+  - type: checkboxes
+    id: compliance
+    attributes:
+      label: Conformidade com os princípios do projeto
+      options:
+        - label: Não requer servidores proprietários, telemetria, remoção de DRM ou quebra de senhas.
+          required: true

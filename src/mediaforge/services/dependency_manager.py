@@ -365,14 +365,21 @@ class DependencyManager:
         search_roots = [
             self._paths.tools_dir,
             self._paths.tools_dir / spec.key,
+            self._paths.tools_dir / "ffmpeg",
             self._paths.tools_dir / "ffmpeg" / "bin",
             self._paths.tools_dir / "deno",
             self._paths.root_dir / "tools",
             self._paths.root_dir / ".tools",
             self._paths.root_dir / ".tools" / spec.key,
+            self._paths.root_dir / ".tools" / "ffmpeg",
             self._paths.root_dir / ".tools" / "ffmpeg" / "bin",
             self._paths.root_dir / ".tools" / "deno",
         ]
+        # Se ffprobe for procurado e ffmpeg ja foi encontrado, inclui a pasta do ffmpeg
+        if spec.key == "ffprobe":
+            ff = self._detected.get("ffmpeg")
+            if ff and ff.executable_path is not None:
+                search_roots.insert(0, ff.executable_path.parent)
         candidates: list[Path] = []
         seen: set[Path] = set()
         for root in search_roots:

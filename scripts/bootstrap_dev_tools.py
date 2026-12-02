@@ -6,6 +6,7 @@ Uso estrito para desenvolvimento e testes locais no workspace; nao altera o sist
 from __future__ import annotations
 
 import json
+import re
 import urllib.request
 from pathlib import Path
 
@@ -91,7 +92,9 @@ def main() -> None:
         if sha_url:
             req = urllib.request.Request(sha_url, headers={"User-Agent": "MediaForge-DevBootstrap/1.0"})  # noqa: S310
             with urllib.request.urlopen(req, timeout=20) as resp:  # noqa: S310
-                expected_sha = resp.read().decode("utf-8").strip().split()[0]
+                sha_text = resp.read().decode("utf-8")
+                match = re.search(r"\b([0-9a-fA-F]{64})\b", sha_text)
+                expected_sha = match.group(1) if match else None
         if asset_url:
             print(f"Baixando Deno oficial: {asset_url}")
             info = dm.install_zip_from_official_url(

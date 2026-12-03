@@ -1,14 +1,14 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:85ab2b3a-fa2b-4646-b235-569c07fe99e5",
+  "serialNumber": "urn:uuid:405fd57a-73a7-4733-8056-227c46b6814d",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-02T23:08:48.932921+00:00",
+    "timestamp": "2026-12-02T23:56:03.599017+00:00",
     "component": {
       "type": "application",
       "name": "MediaForge",
-      "version": "1.0.0-rc.1",
+      "version": "1.0.0-rc.2",
       "licenses": [
         {
           "license": {

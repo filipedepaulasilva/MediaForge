@@ -12,14 +12,19 @@ O **MediaForge** utiliza **PyInstaller em modo `--onedir`** (obrigatório para c
 .venv\Scripts\python.exe scripts\build_release.py
 ```
 
-O script executa automaticamente:
+O script executa automaticamente (preservando artefatos de versões anteriores em `dist/release/`):
 1. PyInstaller usando `installer/mediaforge.spec` (`--onedir`, excluindo `QtWebEngine`, `Qt3D`, `QtQuick` não usados).
 2. Inclusão dos avisos legais (`LICENSE`, `THIRD_PARTY_NOTICES.md`, `licenses/`, `installer/mediaforge.spec`).
-3. Inclusão opcional de binários essenciais legalmente redistribuíveis presentes em `.tools/` (**Deno MIT** e **FFmpeg LGPL-shared**, nunca builds GPL).
-4. Smoke test real do executável empacotado (`MediaForge.exe --smoke-test --portable`) + teste de conversão real.
+3. Inclusão de binários essenciais legalmente redistribuíveis presentes em `.tools/` (**Deno MIT** e **FFmpeg LGPL-shared**, nunca builds GPL).
+4. Validação real do executável empacotado (`MediaForge.exe --version` e `MediaForge.exe --smoke-test` navegando Modo Simples e Modo Avançado).
 5. Geração do arquivo portátil ZIP (`MediaForge-v<versao>-windows-x64-portable.zip`) com `portable.marker`.
-6. Compilação do instalador Windows (`installer/mediaforge.iss`) via `ISCC.exe` (Inno Setup 6), caso instalado.
-7. Geração de hashes SHA-256 (`SHA256SUMS.txt`) e atualização do SBOM (`reports/sbom-cyclonedx.json`).
+6. Compilação do instalador Windows (`installer/mediaforge.iss`) via `ISCC.exe` (Inno Setup 6/7), caso instalado.
+7. Geração de hashes SHA-256 (`SHA256SUMS.txt`) e cópia do SBOM atualizado (`reports/sbom-cyclonedx.json`).
+
+Em seguida, valide as conversões reais dentro do executável e do portátil ZIP com:
+```powershell
+.venv\Scripts\pytest.exe tests/e2e/test_packaged_app.py -v
+```
 
 ## Aviso Sobre Assinatura Digital e SmartScreen
 Builds abertas sem certificado comercial Authenticode podem exibir um aviso do **Microsoft Defender SmartScreen** na primeira execução. Nunca declaramos assinatura digital quando o artefato não estiver assinado com certificado válido. Os usuários devem sempre conferir o hash SHA-256 publicado em `SHA256SUMS.txt`.

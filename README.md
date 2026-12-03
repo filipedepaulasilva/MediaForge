@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Convert. Download. Simplify.</strong><br>
-  Central desktop gratuita, open source, local-first e sem telemetria para conversão universal de arquivos, ferramentas de PDF/imagens/multimídia/arquivos compactados e download local de mídias autorizadas.
+  Um conversor universal de arquivos e gerenciador de downloads gratuito, open source e com duas interfaces: simples e avançada.
 </p>
 
 <p align="center">
@@ -19,98 +19,126 @@
 
 ---
 
-## Principais Recursos
+## Por que usar o MediaForge?
 
-- **100% Local e Privado**: funciona offline para todas as conversões e ferramentas (com motores locais instalados); zero anúncios, zero contas obrigatórias, zero telemetria e zero envio de arquivos para nuvem.
-- **Proteção Absoluta dos Arquivos Originais**: seus originais nunca são alterados ou excluídos automaticamente. Toda saída usa arquivos temporários exclusivos (`.mediaforge.tmp`), validação independente antes da movimentação atômica e resolução de colisões (`video (1).mp4`, `video (2).mp4`).
-- **Conversor Universal em Lote**:
-  - **Vídeos**: MP4, MKV, AVI, MOV, WEBM, WMV, FLV, MPEG, MPG, M4V, TS, MTS, M2TS, 3GP, OGV — remux sem recodificação, resolução, CRF/bitrate, FPS, rotação, recorte temporal e aceleração GPU validada (NVIDIA NVENC, Intel QSV, AMD AMF) com fallback automático para CPU.
-  - **Áudios**: MP3, WAV, FLAC, AAC, M4A, OGG, OPUS, WMA, AIFF, AC3 (e leitura AMR) — extração de áudio, normalização EBU R128, ganho dB, fade in/out, mono/estéreo, corte e junção de faixas.
-  - **Imagens**: JPG, JPEG, PNG, WEBP, AVIF, HEIC, HEIF, BMP, TIFF, GIF, ICO, SVG (rasterização), PSD (leitura composta), TGA, PPM — redimensionamento, recorte, rotação, escala de cinza, remoção/correção EXIF, geração de ícones `.ico`, extração de quadros de GIF e Imagens → PDF.
-  - **Documentos, Planilhas e Apresentações**: PDF, DOCX, ODT, RTF, TXT, HTML, Markdown, XLSX, CSV, TSV, ODS, JSON, PPTX, ODP (+ DOC/XLS/PPT via LibreOffice opcional), sem execução de macros e com proteção contra CSV Formula Injection.
-  - **E-books e Legendas**: EPUB nativo (+ MOBI/AZW3/FB2 via Calibre opcional, sem remoção de DRM) e legendas SRT, VTT, ASS, SSA com ajuste de sincronização, encoding, extração e incorporação (soft/burn-in).
-- **Ferramentas PDF & OCR**: juntar, dividir, extrair, reordenar, remover, rotacionar páginas, PDF → imagens, imagens → PDF, extrair texto, comprimir, marca-d'água, numeração, propriedades, proteção AES-256 e OCR via Tesseract (português/inglês).
-- **Arquivos Compactados**: ZIP (AES), 7Z, TAR, GZ, BZ2, XZ e extração RAR (via 7-Zip opcional), listagem, verificação de integridade e defesa rigorosa contra Zip Slip, Path Traversal, symlinks maliciosos e archive bombs.
-- **MediaForge Downloader (`yt-dlp` + `yt-dlp-ejs` + Deno/Node)**: análise de metadados e formatos realmente disponíveis, seleção de vídeo ou somente áudio, legendas, miniaturas, playlists com seleção individual e numeração, limite de velocidade, retomada e cancelamento seguro.
+- **Gratuito e Open Source (MIT)**: sem anúncios, sem assinaturas, sem paywalls, sem conta obrigatória e sem limites artificiais de tamanho ou quantidade.
+- **100% Local e Privado**: seus arquivos nunca são enviados para servidores externos. Todas as conversões, ferramentas de PDF, imagens e arquivos compactados funcionam offline no seu computador, sem telemetria nem rastreamento.
+- **Seguro por Padrão**: seus arquivos originais **nunca** são alterados ou excluídos automaticamente. Toda saída passa por arquivo temporário exclusivo (`.mediaforge.tmp`), validação independente, movimentação atômica e proteção contra sobrescrita (`arquivo (1).ext`).
+- **Fácil para Qualquer Pessoa, Completo para Usuários Técnicos**:
+  - **Modo Simples (padrão na primeira abertura)**: tela calma e direta (*"O que você quer fazer?"*), fluxo em 3 passos, zero jargões técnicos, resultados claros com *Abrir arquivo*, *Abrir pasta* e *Fazer outra operação*.
+  - **Modo Avançado (1 clique ou `Ctrl+M`)**: todos os controles técnicos (codec validado, CRF, bitrate, FPS, sample rate, canais, stream específico do downloader, presets, compressão, PDF completo, ferramentas de imagem/mídia/compactados e central de **Diagnóstico Avançado**).
+  - **Alternância instantânea**: troque entre **Modo Simples** e **Modo Avançado** a qualquer momento no topo direito (`[ Modo Simples | Modo Avançado ]`) sem reiniciar e sem perder tarefas em andamento, arquivos selecionados ou links analisados.
+
+---
 
 ## Capturas Reais de Tela
 
-| Tela Inicial (Tema Escuro) | Conversor Universal (Tema Escuro) |
+### Modo Simples (padrão para uso diário)
+
+| Início — Modo Simples (Claro) | Início — Modo Simples (Escuro) |
 | :---: | :---: |
-| ![Tela Inicial](assets/screenshots/home_dark.png) | ![Conversor](assets/screenshots/converter_dark.png) |
+| ![Início Modo Simples Claro](assets/screenshots/simple/home_light.png) | ![Início Modo Simples Escuro](assets/screenshots/simple/home_dark.png) |
 
-| MediaForge Downloader (Tema Escuro) | Ferramentas PDF (Tema Claro) |
+| Conversor em 3 Passos | Baixar Vídeos e Áudios |
 | :---: | :---: |
-| ![Downloader](assets/screenshots/downloader_dark.png) | ![Ferramentas PDF](assets/screenshots/pdf_tools_light.png) |
+| ![Conversor Simples](assets/screenshots/simple/converter_with_files.png) | ![Downloader Simples](assets/screenshots/simple/downloader.png) |
 
-## Requisitos
+| Mais Ferramentas | Conclusão Clara da Operação |
+| :---: | :---: |
+| ![Mais Ferramentas](assets/screenshots/simple/more_tools.png) | ![Operação Concluída](assets/screenshots/simple/operation_completed.png) |
 
-- **Sistema Operacional**: Windows 10 ou Windows 11 (x64).
-- **Privilégios**: não requer conta de administrador para uso diário nem para a versão portátil.
-- **Desenvolvimento a partir do código-fonte**: Python 3.12+ e `uv` (ou `pip`/`venv`).
+### Modo Avançado (controle técnico opcional)
 
-## Instalação e Versão Portátil
+| Início — Modo Avançado | Conversor Universal (Parâmetros Técnicos) |
+| :---: | :---: |
+| ![Início Modo Avançado](assets/screenshots/advanced/home_dark.png) | ![Conversor Avançado](assets/screenshots/advanced/converter_params.png) |
 
-Baixe os artefatos oficiais na aba [Releases do GitHub](https://github.com/filipedepaulasilva/MediaForge/releases) e verifique a integridade via `SHA256SUMS.txt`:
+| Downloader Avançado | Diagnóstico Avançado |
+| :---: | :---: |
+| ![Downloader Avançado](assets/screenshots/advanced/downloader.png) | ![Diagnóstico Avançado](assets/screenshots/advanced/diagnostics.png) |
 
-1. **Instalador Windows x64**: execute `MediaForge-v<versao>-windows-x64-setup.exe` (instalação guiada por usuário, com desinstalador e preservação das configurações).
-2. **Versão Portátil**: extraia `MediaForge-v<versao>-windows-x64-portable.zip` em qualquer pasta gravável e execute `MediaForge.exe`. O arquivo `portable.marker` mantém configurações, banco SQLite e cache de dependências dentro da própria pasta.
+---
 
-> **Aviso sobre SmartScreen**: builds abertas não assinadas com certificado comercial Authenticode podem exibir um aviso inicial do Windows SmartScreen. Sempre verifique o hash SHA-256 publicado em `SHA256SUMS.txt`.
+## Guia para Usuários Comuns
 
-## Guia Rápido
+### Requisitos
+- **Windows 10 ou Windows 11 (64 bits)**.
+- **Não precisa ser administrador** para usar no dia a dia nem para rodar a versão portátil.
 
-1. Abra o **MediaForge** e escolha o módulo desejado no menu lateral (ou use `Ctrl+1` a `Ctrl+9`).
-2. Arraste arquivos ou pastas para a área pontilhada.
-3. Escolha o formato de destino (somente combinações compatíveis da matriz são exibidas) ou um **Preset**.
-4. Clique em **Converter fila** / **Iniciar** e acompanhe o progresso na fila inferior sem travar a interface.
+### Como instalar ou usar sem instalar
+Baixe os arquivos na aba [Releases do GitHub](https://github.com/filipedepaulasilva/MediaForge/releases) e confira a integridade em `SHA256SUMS.txt`:
 
-## Formatos Suportados e Dependências
+1. **Instalador Windows (recomendado)**: execute `MediaForge-v<versao>-windows-x64-setup.exe`. Instala para o seu usuário, cria atalho no Menu Iniciar e inclui desinstalador.
+2. **Versão Portátil (sem instalação)**: extraia `MediaForge-v<versao>-windows-x64-portable.zip` em qualquer pasta ou pendrive e abra `MediaForge.exe`. O arquivo `portable.marker` mantém configurações e histórico dentro da própria pasta.
 
-- Consulte a matriz completa (gerada diretamente do código) em [docs/FORMAT_COMPATIBILITY.md](docs/FORMAT_COMPATIBILITY.md).
-- Consulte detalhes de dependências essenciais (FFmpeg LGPL-shared, FFprobe, yt-dlp/yt-dlp-ejs, Deno) e opcionais (LibreOffice, Pandoc, Tesseract, Calibre, ImageMagick, 7-Zip) em [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md).
+> **Aviso sobre o Windows SmartScreen**: por ser um projeto gratuito e open source sem certificado comercial pago (Authenticode), o Windows pode exibir um aviso inicial (*"O Windows protegeu o computador"*). Verifique sempre o hash SHA-256 em `SHA256SUMS.txt` antes de executar.
 
-## Desenvolvimento e Compilação
+### Como usar em 3 passos (Modo Simples)
+1. Abra o **MediaForge** e clique em **Converter arquivos** ou **Baixar vídeos e áudios**.
+2. Arraste seus arquivos (ou cole um link autorizado, como YouTube) e escolha o formato desejado (ex.: MP4, MP3, JPG, PDF).
+3. Clique em **Converter agora** (ou **Baixar agora**). Ao terminar, clique em **Abrir arquivo** ou **Abrir pasta**.
+
+Precisa juntar PDFs, reduzir tamanho de vídeo/imagem ou extrair um arquivo ZIP/7Z? Clique em **Mais ferramentas** na tela inicial. Quer ajustar codec, CRF, bitrate, stream exato ou ver o diagnóstico técnico? Clique em **Modo Avançado** no canto superior direito (`Ctrl+M`).
+
+---
+
+## O que o MediaForge faz
+
+- **Conversor Universal (799 regras na matriz central)**:
+  - **Vídeos**: MP4, MKV, AVI, MOV, WEBM, WMV, FLV, MPEG, MPG, M4V, TS, MTS, M2TS, 3GP, OGV — com remux sem perda quando compatível e aceleração GPU validada em teste real (NVIDIA NVENC, Intel QSV, AMD AMF) + fallback automático para CPU.
+  - **Áudios**: MP3, WAV, FLAC, AAC, M4A, OGG, OPUS, WMA, AIFF, AC3 (e leitura AMR) — extração de áudio de vídeos, normalização EBU R128, ganho dB, corte, fade e junção com normalização de taxa de amostragem.
+  - **Imagens**: JPG, JPEG, PNG, WEBP, AVIF, HEIC, HEIF, BMP, TIFF, GIF, ICO, SVG (rasterização), PSD (leitura composta), TGA, PPM — redimensionar, recortar, rotacionar, escala de cinza, remover EXIF, criar `.ico` e Imagens → PDF.
+  - **Documentos, Planilhas e Apresentações**: PDF, DOCX, ODT, RTF, TXT, HTML, Markdown, XLSX, CSV, TSV, ODS, JSON, PPTX, ODP (+ DOC/XLS/PPT via LibreOffice opcional), sem execução de macros e com proteção contra CSV Formula Injection.
+  - **E-books e Legendas**: EPUB nativo (+ MOBI/AZW3/FB2 via Calibre opcional, sem remoção de DRM) e legendas SRT, VTT, ASS, SSA (sincronização, encoding, extração e incorporação).
+- **Ferramentas PDF & OCR**: juntar, dividir, extrair, reordenar, remover, rotacionar páginas, PDF → imagens, imagens → PDF, extrair texto, comprimir, marca-d'água, numeração, propriedades, proteção AES-256 e OCR via Tesseract (português/inglês).
+- **Arquivos Compactados**: ZIP (AES), 7Z, TAR, GZ, BZ2, XZ e extração RAR (via 7-Zip opcional), verificação de integridade e defesa contra Zip Slip, Path Traversal, symlinks maliciosos e archive bombs.
+- **MediaForge Downloader (`yt-dlp` + `yt-dlp-ejs` + Deno/Node)**: detecção de formatos/streams realmente disponíveis, modo Vídeo MP4 compatível ou somente áudio, playlists com seleção individual, legendas, miniaturas, limite de velocidade, staging temporário seguro e cancelamento sem arquivos órfãos.
+
+Consulte todos os formatos e limitações em [docs/FORMAT_COMPATIBILITY.md](docs/FORMAT_COMPATIBILITY.md) e as ferramentas essenciais/opcionais em [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md).
+
+---
+
+## Guia para Desenvolvedores
 
 ```powershell
-# Instalar dependências reproduzíveis
+# 1. Instalar dependências reproduzíveis (Python 3.12+ e uv)
 uv sync --extra dev
 
-# Baixar FFmpeg LGPL-shared e Deno oficiais localmente (.tools/)
+# 2. Baixar FFmpeg LGPL-shared e Deno oficiais localmente em .tools/
 .venv\Scripts\python.exe scripts\bootstrap_dev_tools.py
 
-# Executar aplicativo
+# 3. Executar aplicativo
 .venv\Scripts\python.exe -m mediaforge
 
-# Executar suíte completa de testes, lint, tipagem e segurança
+# 4. Qualidade, tipagem, segurança e testes (149 testes + E2E)
 .venv\Scripts\ruff.exe check src tests scripts
 .venv\Scripts\mypy.exe src
 .venv\Scripts\bandit.exe -c pyproject.toml -r src
-.venv\Scripts\pytest.exe --cov=mediaforge
+.venv\Scripts\pip-audit.exe --desc off
+.venv\Scripts\pytest.exe --ignore=tests/e2e --cov=mediaforge
 
-# Empacotar executável (--onedir), versão portátil ZIP e instalador
+# 5. Empacotar executável (--onedir), portátil ZIP e instalador Inno Setup
 .venv\Scripts\python.exe scripts\build_release.py
+.venv\Scripts\pytest.exe tests/e2e/test_packaged_app.py -v
 ```
 
-Mais detalhes em [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) e [docs/BUILD.md](docs/BUILD.md).
+Consulte também [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md), [docs/TESTING.md](docs/TESTING.md) e [docs/BUILD.md](docs/BUILD.md).
+
+---
 
 ## Licenciamento
 
 - **Código-fonte próprio do MediaForge**: [MIT License](LICENSE).
-- **Componentes de terceiros**: consulte [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), o diretório [licenses/](licenses/) e [reports/LICENSE_REPORT.md](reports/LICENSE_REPORT.md). O empacotamento utiliza PyInstaller `--onedir` para total conformidade com PySide6 (LGPL-3.0-only) e `py7zr` (LGPL-2.1-or-later).
+- **Componentes de terceiros**: consulte [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), a pasta [licenses/](licenses/) e [reports/LICENSE_REPORT.md](reports/LICENSE_REPORT.md).
+- O empacotamento utiliza **PyInstaller `--onedir`** para total conformidade com `PySide6` (LGPL-3.0-only) e `py7zr` (LGPL-2.1-or-later), acompanhado de **FFmpeg LGPL-shared** (sem builds GPL) e **Deno (MIT)**.
 
 ## Limitações Conhecidas
 
-- PDF → DOCX é uma **reconstrução textual aproximada** (layouts complexos e colunas podem variar); PDFs digitalizados requerem OCR (Tesseract).
+- PDF → DOCX é uma **reconstrução textual aproximada** (layouts complexos e colunas podem variar); PDFs digitalizados requerem OCR (Tesseract opcional).
 - Conversão de imagens raster para SVG (vetorização) e edição de camadas PSD não são suportadas.
-- Criação de arquivos RAR não é suportada (RAR possui apenas extração quando 7-Zip estiver instalado).
-- Formatos legados Office (`.doc`, `.xls`, `.ppt`) requerem LibreOffice Headless instalado opcionalmente.
-
-## Perguntas Frequentes (FAQ)
-
-- **O MediaForge envia meus arquivos para algum servidor?** Não. Todo processamento ocorre localmente no seu computador.
-- **Meus arquivos originais podem ser sobrescritos?** Não. O MediaForge grava sempre em um novo arquivo com resolução automática de colisões (`nome (1).ext`).
-- **Preciso instalar LibreOffice, Tesseract ou Calibre?** Não. Todas as ferramentas opcionais são totalmente facultativas; se ausentes, apenas os recursos que dependem delas ficam desabilitados.
+- Criação de arquivos RAR não é suportada (RAR possui apenas extração quando 7-Zip CLI estiver instalado).
+- Formatos legados Office (`.doc`, `.xls`, `.ppt`) requerem LibreOffice Headless opcional.
+- Em builds LGPL de FFmpeg sem GPU NVIDIA/AMD/Intel compatível, HEVC por CPU pode estar indisponível caso o encoder CPU falhe no teste real (nesse caso o MediaForge seleciona H.264/AV1/VP9 automaticamente).
 
 ## Aviso de Uso Responsável
 
@@ -118,4 +146,4 @@ O **MediaForge Downloader** destina-se exclusivamente ao download de conteúdos 
 
 ## Como Contribuir
 
-Contribuições são muito bem-vindas! Leia [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) e [SECURITY.md](SECURITY.md).
+Contribuições são bem-vindas! Leia [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) e [SECURITY.md](SECURITY.md).

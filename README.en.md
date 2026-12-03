@@ -6,66 +6,69 @@
 
 <p align="center">
   <strong>Convert. Download. Simplify.</strong><br>
-  Free, open-source, local-first desktop hub for universal file conversion, PDF/image/media/archive tools, and authorized local media downloads — with zero telemetry.
+  A free, open-source universal file converter and local media downloader with two interfaces: Simple Mode and Advanced Mode.
 </p>
 
 <p align="center">
   <a href="README.md">Versão em Português</a> •
+  <a href="docs/USER_GUIDE.md">User Guide (PT-BR)</a> •
   <a href="docs/FORMAT_COMPATIBILITY.md">Format Matrix</a> •
   <a href="docs/SECURITY_ARCHITECTURE.md">Security</a> •
-  <a href="docs/BUILD.md">Build Guide</a> •
   <a href="CHANGELOG.md">Changelog</a>
 </p>
 
 ---
 
-## Key Features
+## Why MediaForge?
 
-- **100% Local & Private**: works offline for all conversions and local tools; zero ads, zero mandatory accounts, zero telemetry, and zero file uploads to external servers.
-- **Original File Safety**: original files are never modified or deleted automatically. Every operation writes to a dedicated temporary file (`.mediaforge.tmp`), validates the output independently, and promotes it atomically with collision resolution (`video (1).mp4`, `video (2).mp4`).
-- **Universal Batch Converter**:
-  - **Video**: MP4, MKV, AVI, MOV, WEBM, WMV, FLV, MPEG, MPG, M4V, TS, MTS, M2TS, 3GP, OGV — lossless remux, resolution scaling (no fake upscaling), CRF/bitrate, FPS, rotation, trim, and tested GPU acceleration (NVIDIA NVENC, Intel Quick Sync, AMD AMF) with CPU fallback.
-  - **Audio**: MP3, WAV, FLAC, AAC, M4A, OGG, OPUS, WMA, AIFF, AC3 (plus AMR reading) — audio extraction, EBU R128 normalization, gain, fade in/out, mono/stereo, trim, and audio joining.
-  - **Images**: JPG, JPEG, PNG, WEBP, AVIF, HEIC, HEIF, BMP, TIFF, GIF, ICO, SVG (rasterization), PSD (composite read), TGA, PPM — resize, crop, rotate, grayscale, EXIF stripping/orientation fix, multi-size `.ico` creation, GIF frame extraction, and Images → PDF.
-  - **Documents, Spreadsheets & Presentations**: PDF, DOCX, ODT, RTF, TXT, HTML, Markdown, XLSX, CSV, TSV, ODS, JSON, PPTX, ODP (+ legacy DOC/XLS/PPT via optional LibreOffice), never executing macros and applying CSV Formula Injection protection.
-  - **E-books & Subtitles**: Native EPUB support (+ MOBI/AZW3/FB2 via optional Calibre, no DRM removal) and SRT/VTT/ASS/SSA subtitle conversion, sync shifting, re-encoding, extraction, and embedding.
-- **PDF & OCR Tools**: merge, split, extract, reorder, remove, rotate, PDF → images, images → PDF, extract text, compress, watermark, page numbering, properties, AES-256 protection, and Tesseract OCR (`por`/`eng`).
-- **Archives**: create, inspect, verify, and extract ZIP (AES), 7Z, TAR, GZ, BZ2, XZ, and RAR extraction (via optional 7-Zip), guarded against Zip Slip, Path Traversal, malicious symlinks, and archive bombs.
-- **MediaForge Downloader (`yt-dlp` + `yt-dlp-ejs` + Deno/Node)**: analyzes real available formats and resolutions, video or audio-only downloads, subtitles, thumbnails, playlist item selection and numbering, speed limits, resume support, and safe cancellation.
+- **Free & Open Source (MIT)**: no ads, no subscriptions, no mandatory accounts, no telemetry, and no artificial file limits.
+- **100% Local & Private**: conversions, PDF tools, image tools, and archive operations run offline on your machine; your files are never uploaded to external servers.
+- **File Safety First**: original files are **never** modified or deleted automatically. Every output uses an isolated `.mediaforge.tmp` file, independent verification, atomic promotion, and collision numbering (`file (1).ext`).
+- **Dual Interface (Simple + Advanced)**:
+  - **Simple Mode (default on first launch)**: calm, uncluttered home screen, 3-step file conversion and media downloading, plain language with no technical jargon, and clear completion actions (*Open file*, *Open folder*, *Do another operation*).
+  - **Advanced Mode (1 click or `Ctrl+M`)**: full technical control over validated codecs, CRF, bitrate, FPS, sample rate, audio channels, exact downloader streams (`format_id`), presets, PDF/image/media/archive power tools, and an **Advanced Diagnostics** center with sanitized export.
+  - **Instant live switching**: switch between `[ Simple Mode | Advanced Mode ]` at any time without restarting and without losing active queue tasks, selected files, or analyzed links.
 
 ## Real Screenshots
 
-| Home (Dark Theme) | Universal Converter (Dark Theme) |
+| Simple Mode — Home (Light) | Simple Mode — Home (Dark) |
 | :---: | :---: |
-| ![Home](assets/screenshots/home_dark.png) | ![Converter](assets/screenshots/converter_dark.png) |
+| ![Simple Home Light](assets/screenshots/simple/home_light.png) | ![Simple Home Dark](assets/screenshots/simple/home_dark.png) |
 
-| MediaForge Downloader (Dark Theme) | PDF Tools (Light Theme) |
+| Simple Converter (3 Steps) | Advanced Mode — Converter |
 | :---: | :---: |
-| ![Downloader](assets/screenshots/downloader_dark.png) | ![PDF Tools](assets/screenshots/pdf_tools_light.png) |
+| ![Simple Converter](assets/screenshots/simple/converter_with_files.png) | ![Advanced Converter](assets/screenshots/advanced/converter_params.png) |
 
-## Requirements & Installation
+## Installation (Windows 10/11 x64)
 
-- **OS**: Windows 10 or Windows 11 (x64). No administrator privileges required for normal use.
-- **Downloads**: available on the official [GitHub Releases](https://github.com/filipedepaulasilva/MediaForge/releases) page.
-- **Installer**: `MediaForge-v<version>-windows-x64-setup.exe` (per-user guided installer with uninstaller and settings preservation).
-- **Portable**: `MediaForge-v<version>-windows-x64-portable.zip` (extract to any writable folder; `portable.marker` keeps all settings and caches inside the folder).
-- Always verify downloads with `SHA256SUMS.txt`. Unsigned open-source builds may trigger a Windows SmartScreen notice on first run.
+Download official artifacts from [GitHub Releases](https://github.com/filipedepaulasilva/MediaForge/releases) and verify hashes against `SHA256SUMS.txt`:
 
-## Development & Building from Source
+1. **Windows Installer**: run `MediaForge-v<version>-windows-x64-setup.exe` (per-user install, no admin privileges required).
+2. **Portable Edition**: extract `MediaForge-v<version>-windows-x64-portable.zip` to any writable folder and run `MediaForge.exe` (`portable.marker` isolates settings, SQLite history, and cache inside the folder).
+
+> **Windows SmartScreen notice**: unsigned open-source builds may trigger a first-run SmartScreen prompt. Always verify the SHA-256 checksum in `SHA256SUMS.txt`.
+
+## Developer Quick Start
 
 ```powershell
 uv sync --extra dev
 .venv\Scripts\python.exe scripts\bootstrap_dev_tools.py
 .venv\Scripts\python.exe -m mediaforge
-.venv\Scripts\pytest.exe --cov=mediaforge
+
+# Checks & test suite
+.venv\Scripts\ruff.exe check src tests scripts
+.venv\Scripts\mypy.exe src
+.venv\Scripts\bandit.exe -c pyproject.toml -r src
+.venv\Scripts\pip-audit.exe --desc off
+.venv\Scripts\pytest.exe --ignore=tests/e2e --cov=mediaforge
+
+# Package Windows x64 (--onedir, portable ZIP, Inno Setup)
 .venv\Scripts\python.exe scripts\build_release.py
+.venv\Scripts\pytest.exe tests/e2e/test_packaged_app.py -v
 ```
 
-## Licensing
+## Licensing & Responsible Use
 
-- **MediaForge source code**: [MIT License](LICENSE).
-- **Third-party components**: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), [licenses/](licenses/), and [reports/LICENSE_REPORT.md](reports/LICENSE_REPORT.md). Windows distributions use PyInstaller `--onedir` for LGPLv3 (PySide6/Qt) and LGPLv2.1 (`py7zr`) compliance.
-
-## Responsible Use Notice
-
-**MediaForge Downloader** is intended strictly for content you own, public domain media, or media explicitly authorized by rights holders and platform terms. MediaForge does **not** remove DRM, crack passwords, bypass paywalls, or extract browser cookies/sessions.
+- MediaForge source code is licensed under the **[MIT License](LICENSE)**.
+- Third-party notices and full licenses are provided in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [licenses/](licenses/). Packaged builds use PyInstaller `--onedir` for LGPL compliance (`PySide6` LGPL-3.0, `py7zr` LGPL-2.1+, FFmpeg LGPL-shared, Deno MIT).
+- **Responsible Use**: MediaForge Downloader is strictly intended for content you own, public-domain works, or media you are authorized to download. It does **not** bypass DRM, paywalls, or browser cookies.

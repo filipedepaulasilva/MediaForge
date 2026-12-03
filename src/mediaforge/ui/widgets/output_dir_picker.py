@@ -19,7 +19,7 @@ class OutputDirPicker(QWidget):
         self,
         initial_dir: Path,
         *,
-        label_text: str = "Pasta de saída:",
+        label_text: str = "Pasta de destino:",
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)

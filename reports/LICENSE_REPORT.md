@@ -1,6 +1,6 @@
 # Relatório de Auditoria de Licenças — MediaForge
 
-- **Versão auditada**: `1.0.0-rc.1`
+- **Versão auditada**: `1.0.0-rc.2`
 - **Licença do código próprio**: `MIT` (separada das licenças de terceiros)
 - **Dependências Python de runtime**: 45
 - **Dependências Python exclusivas de dev/build**: 50

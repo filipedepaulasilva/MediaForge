@@ -38,6 +38,7 @@ def test_gui_compressor_image_pdf_archives_media_downloader_settings_and_presets
 
     window = MainWindow(gui_app_ctx, defer_startup_probes=True)
     qtbot.addWidget(window)
+    window.set_interface_mode("advanced", persist=False)
     window.show()
 
     out_dir = tmp_path / "gui_outputs"

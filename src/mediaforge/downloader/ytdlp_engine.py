@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import hashlib
 import logging
 from pathlib import Path
 from typing import Any
 
 import yt_dlp
 
+from mediaforge.core.constants import TEMP_FILE_SUFFIX
 from mediaforge.core.errors import DownloadError, TaskCancelledError, ValidationError
 from mediaforge.core.format_registry import normalize_ext
 from mediaforge.downloader.base import DownloaderEngine
@@ -21,7 +23,12 @@ from mediaforge.models.download import (
     SubtitleTrackOption,
 )
 from mediaforge.models.task import TaskResult
-from mediaforge.security.file_safety import ensure_writable_directory, sanitize_filename
+from mediaforge.security.file_safety import (
+    ensure_writable_directory,
+    promote_temp_to_final,
+    safe_remove_temp_file,
+    sanitize_filename,
+)
 from mediaforge.services.dependency_manager import DependencyManager
 from mediaforge.services.task_manager import TaskContext
 
@@ -228,6 +235,17 @@ class YtDlpDownloaderEngine(DownloaderEngine):
         downloaded_files: list[Path] = []
         item_errors: list[str] = []
 
+        # Pasta de staging exclusiva do MediaForge dentro do destino:
+        # 1) Mantem retomada (.part) para a mesma URL + modo + formato
+        # 2) Permite promover o arquivo final atomicamente resolvendo colisoes (arquivo (1).ext)
+        #    sem sobrescrever arquivos existentes e sem pular downloads repetidos.
+        stage_key = hashlib.sha256(
+            f"{validated.url}|{mode}|{video_container if mode == 'video' else audio_format}|{request.max_height}|{request.format_id}".encode()
+        ).hexdigest()[:12]
+        staging_dir = target_dir / f".mf_dl_{stage_key}{TEMP_FILE_SUFFIX}"
+        staging_dir.mkdir(parents=True, exist_ok=True)
+        work_dir = target_dir if is_playlist_request else staging_dir
+
         # Prevencao de duplicatas em playlists sem sobrescrever arquivos existentes
         if is_playlist_request:
             opts["ignoreerrors"] = True
@@ -236,10 +254,10 @@ class YtDlpDownloaderEngine(DownloaderEngine):
                 indices_str = ",".join(str(int(i)) for i in request.selected_playlist_indices)
                 opts["playlist_items"] = indices_str
             prefix = "%(playlist_index)03d - " if request.playlist_numbering else ""
-            outtmpl = str(target_dir / f"{prefix}%(title).120B [%(id)s].%(ext)s")
+            outtmpl = str(work_dir / f"{prefix}%(title).120B [%(id)s].%(ext)s")
         else:
             opts["noplaylist"] = True
-            outtmpl = str(target_dir / "%(title).140B [%(id)s].%(ext)s")
+            outtmpl = str(work_dir / "%(title).140B [%(id)s].%(ext)s")
 
         opts["outtmpl"] = outtmpl
         opts["restrictfilenames"] = False
@@ -267,6 +285,7 @@ class YtDlpDownloaderEngine(DownloaderEngine):
                     "FFmpeg ausente: o áudio foi mantido no contêiner original entregue pela plataforma."
                 )
         else:
+            compat_mp4 = video_container == "mp4" and request.prefer_compatible_mp4
             if request.format_id:
                 opts["format"] = (
                     f"{request.format_id}+bestaudio/best"
@@ -275,12 +294,25 @@ class YtDlpDownloaderEngine(DownloaderEngine):
                 )
             elif request.max_height:
                 mh = int(request.max_height)
-                if ffmpeg_available:
+                if ffmpeg_available and compat_mp4:
+                    opts["format"] = (
+                        f"bestvideo[height<={mh}][ext=mp4][vcodec^=avc1]+bestaudio[ext=m4a]/"
+                        f"bestvideo[height<={mh}][ext=mp4]+bestaudio[ext=m4a]/"
+                        f"bestvideo[height<={mh}]+bestaudio/best[height<={mh}]/best"
+                    )
+                elif ffmpeg_available:
                     opts["format"] = f"bestvideo[height<={mh}]+bestaudio/best[height<={mh}]/best"
                 else:
                     opts["format"] = f"best[height<={mh}]/best"
             else:
-                opts["format"] = "bestvideo+bestaudio/best" if ffmpeg_available else "best"
+                if ffmpeg_available and compat_mp4:
+                    opts["format"] = (
+                        "bestvideo[ext=mp4][vcodec^=avc1]+bestaudio[ext=m4a]/"
+                        "bestvideo[ext=mp4]+bestaudio[ext=m4a]/"
+                        "bestvideo+bestaudio/best"
+                    )
+                else:
+                    opts["format"] = "bestvideo+bestaudio/best" if ffmpeg_available else "best"
 
             if ffmpeg_available:
                 opts["merge_output_format"] = video_container
@@ -353,8 +385,28 @@ class YtDlpDownloaderEngine(DownloaderEngine):
                 cause=exc,
             ) from exc
 
-        # Filtra apenas arquivos finais realmente existentes no disco
-        existing_outputs = [p for p in dict.fromkeys(downloaded_files) if p.is_file()]
+        # Filtra apenas arquivos finais realmente existentes no disco e promove do staging com resolucao de colisoes
+        raw_existing = [p for p in dict.fromkeys(downloaded_files) if p.is_file()]
+        existing_outputs: list[Path] = []
+        if not is_playlist_request and staging_dir.is_dir():
+            # Inclui tambem arquivos auxiliares baixados no staging (legendas, miniaturas)
+            staged_files = list(raw_existing)
+            for extra in sorted(staging_dir.iterdir()):
+                if extra.is_file() and not extra.name.endswith(".part") and extra not in staged_files:
+                    staged_files.append(extra)
+            for staged in staged_files:
+                if staged.parent.resolve() == staging_dir.resolve() and staged.is_file():
+                    desired = target_dir / sanitize_filename(staged.name, max_length=180)
+                    promoted = promote_temp_to_final(staged, desired)
+                    existing_outputs.append(promoted)
+                elif staged.is_file():
+                    existing_outputs.append(staged)
+            safe_remove_temp_file(staging_dir)
+        else:
+            existing_outputs = raw_existing
+            if staging_dir.is_dir():
+                safe_remove_temp_file(staging_dir)
+
         if not existing_outputs and not item_errors:
             raise DownloadError("Nenhum arquivo final foi produzido pelo download.")
 

@@ -50,6 +50,15 @@ class ArchiveEntryInfo:
     is_encrypted: bool = False
 
 
+def _validate_cli_password(password: str | None) -> str | None:
+    """Valida senha passada ao 7-Zip CLI contra caracteres de controle."""
+    if not password:
+        return None
+    if any(ch in password for ch in ("\x00", "\r", "\n")):
+        raise SecurityError("A senha informada contém caracteres de controle inválidos.")
+    return password
+
+
 def _detect_archive_kind(path: Path) -> str:
     lower = path.name.lower()
     if lower.endswith((".tar.gz", ".tgz")):
@@ -140,9 +149,11 @@ class ArchiveEngine(ConversionEngine):
 
         if kind == "rar":
             seven_zip = self._dep_manager.require_executable("7zip")
-            cmd = [str(seven_zip), "l", "-slt", str(src)]
-            if password:
-                cmd.insert(2, f"-p{password}")
+            safe_pwd = _validate_cli_password(password)
+            cmd = [str(seven_zip), "l", "-slt"]
+            if safe_pwd:
+                cmd.append(f"-p{safe_pwd}")
+            cmd.extend(["--", str(src)])
             res = run_subprocess(cmd, timeout=60.0)
             if res.returncode != 0:
                 raise ConversionError("Falha ao listar conteúdo do arquivo RAR.", details=res.stderr[-300:])
@@ -205,9 +216,11 @@ class ArchiveEngine(ConversionEngine):
 
             if kind == "rar":
                 seven_zip = self._dep_manager.require_executable("7zip")
-                cmd = [str(seven_zip), "t", str(src)]
-                if password:
-                    cmd.insert(2, f"-p{password}")
+                safe_pwd = _validate_cli_password(password)
+                cmd = [str(seven_zip), "t"]
+                if safe_pwd:
+                    cmd.append(f"-p{safe_pwd}")
+                cmd.extend(["--", str(src)])
                 res = run_subprocess(cmd, timeout=120.0)
                 if res.returncode == 0:
                     return True, "Integridade RAR verificada via 7-Zip."
@@ -514,9 +527,11 @@ class ArchiveEngine(ConversionEngine):
             ]
             validated = validate_archive_members(metas, dest_root, limits=limits)
             with tempfile.TemporaryDirectory(prefix="mf_rar_") as stage_dir:
-                cmd = [str(seven_zip), "x", "-y", f"-o{stage_dir}", str(src)]
-                if password:
-                    cmd.insert(2, f"-p{password}")
+                safe_pwd = _validate_cli_password(password)
+                cmd = [str(seven_zip), "x", "-y", f"-o{stage_dir}"]
+                if safe_pwd:
+                    cmd.append(f"-p{safe_pwd}")
+                cmd.extend(["--", str(src)])
                 res = run_subprocess(cmd, cancel_event=ctx.cancel_event, timeout=300.0)
                 if res.returncode != 0:
                     raise ConversionError("Falha ao extrair arquivo RAR via 7-Zip.", details=res.stderr[-300:])

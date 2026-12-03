@@ -284,8 +284,15 @@ class AudioEngine(ConversionEngine):
                 cmd.extend(["-i", str(src)])
 
             n = len(validated_sources)
-            inputs_ref = "".join(f"[{i}:a:0]" for i in range(n))
-            filter_complex = f"{inputs_ref}concat=n={n}:v=0:a=1[aout]"
+            target_sr = int(options.get("sample_rate") or 48000)
+            if dst_ext == "opus" and target_sr not in {8000, 12000, 16000, 24000, 48000}:
+                target_sr = 48000
+            norm_chains = [
+                f"[{i}:a:0]aformat=sample_rates={target_sr}:channel_layouts=stereo[a{i}]"
+                for i in range(n)
+            ]
+            inputs_ref = "".join(f"[a{i}]" for i in range(n))
+            filter_complex = ";".join(norm_chains) + f";{inputs_ref}concat=n={n}:v=0:a=1[aout]"
             cmd.extend(
                 [
                     "-filter_complex",

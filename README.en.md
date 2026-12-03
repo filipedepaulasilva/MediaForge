@@ -15,7 +15,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/static/v1?label=License&message=MIT&color=2563EB&style=flat-square" alt="MIT License"></a>
-  <a href="https://github.com/filipedepaulasilva/MediaForge/tree/refactor/dual-interface-audit"><img src="https://img.shields.io/static/v1?label=Version&message=1.0.0-rc.1%20%7C%20RC.2%20in%20validation&color=F97316&style=flat-square" alt="main at 1.0.0-rc.1 and RC.2 in validation"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/static/v1?label=Version&message=1.0.0-rc.2&color=F97316&style=flat-square" alt="Version 1.0.0-rc.2"></a>
   <a href="#installation-and-usage"><img src="https://img.shields.io/static/v1?label=Platform&message=Windows%2010%2F11%20x64&color=0F172A&style=flat-square" alt="Windows 10/11 x64"></a>
   <a href="#technical-documentation"><img src="https://img.shields.io/static/v1?label=Language&message=Python%203.12%2B%20%C2%B7%20PySide6&color=1D4ED8&style=flat-square" alt="Python 3.12+ and PySide6"></a>
   <a href="https://github.com/filipedepaulasilva/MediaForge/actions/workflows/ci.yml"><img src="https://github.com/filipedepaulasilva/MediaForge/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI Status"></a>
@@ -25,13 +25,12 @@
   <img src="assets/banner-en.png" alt="MediaForge — Dual Interface: Simple Mode and Advanced Mode" width="100%">
 </p>
 
-> [!IMPORTANT]
-> **Current branch status**: the `main` branch still holds the **`v1.0.0-rc.1`** codebase. Release Candidate **`v1.0.0-rc.2`** — introducing the **Dual Interface** (Simple Mode + Advanced Mode) and the complete **M10, M11, and M12** audit results — is currently in **final manual validation** on the **[`refactor/dual-interface-audit`](https://github.com/filipedepaulasilva/MediaForge/tree/refactor/dual-interface-audit)** branch. The screenshots and presentation on `main` were updated exclusively as documentation previewing `v1.0.0-rc.2` ahead of merging and release publication.
+> [!NOTE]
+> **Release Candidate `v1.0.0-rc.2`**: currently in final manual validation. Official installers and portable packages will be published on the Releases page once validation is complete and the version is promoted to `1.0.0` stable.
 
 ## Table of Contents
 
 - [About MediaForge](#about-mediaforge)
-- [RC.2 Preview and Branch Status](#rc2-preview-and-branch-status)
 - [Two Interfaces for Every Workflow](#two-interfaces-for-every-workflow)
   - [Simple Mode](#simple-mode)
   - [Advanced Mode](#advanced-mode)
@@ -56,25 +55,6 @@ It is built to replace ad-heavy online converters, artificial file caps, and upl
 - **Batch conversion**: convert multiple files or entire folders at once with a shared task queue and safe cancellation.
 - **Hardware acceleration**: supports **NVIDIA NVENC**, **Intel Quick Sync (QSV)**, and **AMD AMF** after real encoding verification on your hardware, with automatic CPU fallback if needed.
 - **Dual interface in `v1.0.0-rc.2`**: **Simple Mode** (default for everyday tasks) and **Advanced Mode** (full technical control), powered by one shared engine and switchable on the fly.
-
----
-
-## RC.2 Preview and Branch Status
-
-For full transparency with users and contributors, the repository currently maintains two active branches:
-
-| Branch | Codebase version | Contents | Status |
-| :--- | :--- | :--- | :--- |
-| **`main`** (current branch) | `v1.0.0-rc.1` | Initial single-interface baseline (11 modules) + updated documentation and screenshots | Kept intact pending final RC.2 approval |
-| **[`refactor/dual-interface-audit`](https://github.com/filipedepaulasilva/MediaForge/tree/refactor/dual-interface-audit)** | **`v1.0.0-rc.2`** | **Dual Interface** (Simple + Advanced), M10 audit fixes, Advanced Diagnostics center, 152 passing tests, and manual validation kit | **In manual validation** (awaiting approval before merging to `main`) |
-
-### Key improvements in `v1.0.0-rc.2` (Milestones M10, M11, and M12)
-
-- **Dual Interface on a unified engine (M11)**: opens in **Simple Mode** by default (zero jargon, 3-step flows, and 27 ready-to-use actions in *More tools*), with instant switching to **Advanced Mode** via **`Ctrl+M`** without restarting or interrupting active tasks.
-- **Real engine and security audit (M10)**: real CPU/GPU encoder probing for LGPL FFmpeg (blocking unstable encoders automatically), runtime GPU → CPU fallback, atomic staging with collision handling in the Downloader, SSRF/IPv6 hardening, and an audited compatibility matrix with **799 rules**.
-- **Expanded verification and packaging (M12)**: **149 core tests + 3 packaged E2E tests** passing, **86.24%** overall coverage, **93.87%** security coverage, and zero findings across `ruff`, `mypy`, `bandit`, and `pip-audit`.
-
-Explore the RC.2 codebase and full reports directly on **[`refactor/dual-interface-audit`](https://github.com/filipedepaulasilva/MediaForge/tree/refactor/dual-interface-audit)**.
 
 ---
 
@@ -146,7 +126,7 @@ In `v1.0.0-rc.2`, MediaForge offers two interfaces built on the same shared engi
 - **E-books**: native EPUB creation and reading (TXT/MD/HTML → EPUB and EPUB → TXT/HTML/PDF); MOBI, AZW3, and FB2 via optional Calibre CLI, with no DRM removal.
 - **Subtitles**: convert between SRT, VTT, ASS, and SSA, adjust timing sync, fix character encoding, and extract or embed subtitles in videos.
 
-### Summary of supported formats and validation status (RC.2)
+### Summary of supported formats and validation status
 
 MediaForge clearly separates features validated offline with bundled engines, features with partial/approximate validation, and features that depend on optional user-installed components:
 
@@ -163,7 +143,7 @@ MediaForge clearly separates features validated offline with bundled engines, fe
 | **Subtitles** | SRT, VTT, ASS, SSA (conversion, sync shift, encoding, extraction, embedding) | Styling is simplified when converting ASS/SSA → SRT/VTT | — |
 | **Downloader** | `yt-dlp` + `yt-dlp-ejs` + Deno verified in controlled local tests (compatible MP4, audio, playlists, atomic staging) | Live public YouTube test pending manual validation | Node.js ≥ 20 (optional alternative to Deno) |
 
-**Explicitly unsupported**: raster-to-SVG vectorization, RAR archive creation, proprietary PSD layer editing, DRM removal, and password cracking. See the audited RC.2 matrix in [FORMAT_COMPATIBILITY.md (RC.2 branch)](https://github.com/filipedepaulasilva/MediaForge/blob/refactor/dual-interface-audit/docs/FORMAT_COMPATIBILITY.md) and tools overview in [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md).
+**Explicitly unsupported**: raster-to-SVG vectorization, RAR archive creation, proprietary PSD layer editing, DRM removal, and password cracking. See the full matrix in [docs/FORMAT_COMPATIBILITY.md](docs/FORMAT_COMPATIBILITY.md) and tools overview in [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md).
 
 > **Responsible Use Notice**: **MediaForge Downloader** is strictly intended for content you own, public-domain works, or media explicitly authorized by rights holders and platform terms. MediaForge does not remove DRM, bypass paywalls, or extract browser cookies or credentials.
 
@@ -172,7 +152,7 @@ MediaForge clearly separates features validated offline with bundled engines, fe
 ## Installation and Usage
 
 > [!IMPORTANT]
-> **No published releases yet**: `v1.0.0-rc.2` is currently undergoing final manual validation on the [`refactor/dual-interface-audit`](https://github.com/filipedepaulasilva/MediaForge/tree/refactor/dual-interface-audit) branch. Official installers and portable packages will be published on the repository's Releases page once validation is complete. In the meantime, advanced users and contributors can run or build MediaForge from source (see [Technical Documentation](#technical-documentation)).
+> **No published releases yet**: `v1.0.0-rc.2` is currently undergoing final manual validation. Official installers and portable packages will be published on the repository's Releases page once validation is complete. In the meantime, advanced users and contributors can run or build MediaForge from source (see [Technical Documentation](#technical-documentation)).
 
 ### Minimum requirements
 
@@ -191,7 +171,7 @@ MediaForge clearly separates features validated offline with bundled engines, fe
    - Extract the `.zip` archive into any writable folder or USB drive.
    - Run `MediaForge.exe`. The included `portable.marker` keeps settings, history, and cache inside the same folder.
 
-### Getting started (RC.2)
+### Getting started
 
 1. Open **MediaForge** — on first launch, **Simple Mode** opens automatically.
 2. Choose **Convert files** or **Download videos and audio** (or click **More tools** for actions like merging PDFs or compressing videos and images).
@@ -216,7 +196,7 @@ Compare the resulting `Hash` with the corresponding entry in the official `SHA25
 
 ## Quality and Security
 
-The figures below come directly from verified **M10, M11, and M12** test runs on the **`v1.0.0-rc.2`** branch ([M12_FINAL_VALIDATION.md](https://github.com/filipedepaulasilva/MediaForge/blob/refactor/dual-interface-audit/reports/M12_FINAL_VALIDATION.md), [TEST_REPORT.md](https://github.com/filipedepaulasilva/MediaForge/blob/refactor/dual-interface-audit/reports/TEST_REPORT.md), and [SECURITY_REPORT.md](https://github.com/filipedepaulasilva/MediaForge/blob/refactor/dual-interface-audit/reports/SECURITY_REPORT.md)):
+The figures below come directly from verified **M10, M11, and M12** test runs for **`v1.0.0-rc.2`** (full reports in [reports/M12_FINAL_VALIDATION.md](reports/M12_FINAL_VALIDATION.md), [reports/TEST_REPORT.md](reports/TEST_REPORT.md), and [reports/SECURITY_REPORT.md](reports/SECURITY_REPORT.md)):
 
 | Metric (`v1.0.0-rc.2`) | Measured result | Details |
 | :--- | :--- | :--- |
@@ -240,7 +220,7 @@ The figures below come directly from verified **M10, M11, and M12** test runs on
 ### Known limitations and pending validation
 
 - **Interactive install on a clean Windows machine**: the Inno Setup installer was built and verified for PE header and SHA-256 integrity, but an end-to-end interactive install on a clean Windows 10/11 host is pending manual validation.
-- **Live public YouTube download**: automated tests validate `yt-dlp` + `yt-dlp-ejs` + Deno against a controlled local HTTP server; live testing with authorized public media is part of the [manual validation guide (RC.2 branch)](https://github.com/filipedepaulasilva/MediaForge/blob/refactor/dual-interface-audit/homologacao/GUIA_DE_TESTES.md).
+- **Live public YouTube download**: automated tests validate `yt-dlp` + `yt-dlp-ejs` + Deno against a controlled local HTTP server; live testing with authorized public media is part of the [manual validation guide](homologacao/GUIA_DE_TESTES.md).
 - **External optional tools**: LibreOffice, Pandoc, Tesseract, Calibre, ImageMagick, and 7-Zip were verified for detection, contextual warnings, and graceful degradation rather than native binary execution on the build host.
 - **Remote GitHub Actions check**: visual verification of remote workflow runs in GitHub Actions is pending.
 - **Known technical limitations**: PDF → DOCX is an approximate text reconstruction (scanned PDFs require Tesseract OCR); on LGPL FFmpeg builds without a compatible GPU, CPU HEVC may be unavailable if the encoder fails the real probe (MediaForge automatically falls back to H.264/AV1/VP9); open builds are not signed with a commercial Authenticode certificate.
@@ -260,14 +240,14 @@ This section is intended for developers, packagers, and code reviewers.
 
 ### Architecture
 
-MediaForge strictly separates the UI layer (`ui/`) from conversion/download engines (`engines/`, `downloader/`), security guards (`security/`), and persistence (`storage/`). In `v1.0.0-rc.2`, **Simple Mode** and **Advanced Mode** share a **single unified infrastructure** (`AppContext`, `TaskManager`, `TaskQueuePanel`, `FormatRegistry`, and SQLite) synchronized via `InterfaceModeManager` (`~12.16 ms` per toggle). See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (`main` / RC.1) or [ARCHITECTURE.md (RC.2 branch)](https://github.com/filipedepaulasilva/MediaForge/blob/refactor/dual-interface-audit/docs/ARCHITECTURE.md).
+MediaForge strictly separates the UI layer (`ui/`) from conversion/download engines (`engines/`, `downloader/`), security guards (`security/`), and persistence (`storage/`). **Simple Mode** and **Advanced Mode** share a **single unified infrastructure**: one `AppContext`, shared engines, shared `TaskManager`, shared `TaskQueuePanel`, one SQLite database, and one single source of truth in `src/mediaforge/core/format_registry.py`. Mode state synchronization is managed by `InterfaceModeManager` (benchmarked at `~12.16 ms` per toggle). See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full module breakdown.
 
 ### Installing from source
 
 Prerequisites: Windows 10/11 x64, Python 3.12+, Git, and [`uv`](https://docs.astral.sh/uv/).
 
 ```powershell
-# 1. Clone the repository (pass -b refactor/dual-interface-audit to test v1.0.0-rc.2)
+# 1. Clone the repository and install reproducible dependencies
 git clone https://github.com/filipedepaulasilva/MediaForge.git
 cd MediaForge
 uv sync --extra dev
@@ -311,17 +291,19 @@ Contributions, bug reports, and documentation improvements are welcome. Please r
 ### Licensing and third-party notices
 
 - **MediaForge source code**: [MIT License](LICENSE).
-- **LGPL compliance & redistribution**: distributions use **PyInstaller `--onedir`** to keep shared libraries replaceable in compliance with `PySide6` (`LGPL-3.0-only`) and `py7zr` (`LGPL-2.1-or-later`), with zero GPL/AGPL dependencies in the Python bundle (`45` runtime and `50` dev packages in RC.2). Packaged binaries include only **FFmpeg `win64-lgpl-shared`** (with OpenH264 under `BSD-2-Clause`) and **Deno (`MIT`)**.
+- **LGPL compliance & redistribution**: distributions use **PyInstaller `--onedir`** to keep shared libraries replaceable in compliance with `PySide6` (`LGPL-3.0-only`) and `py7zr` (`LGPL-2.1-or-later`), with zero GPL/AGPL dependencies in the Python bundle (`45` runtime and `50` dev packages). Packaged binaries include only **FFmpeg `win64-lgpl-shared`** (with OpenH264 under `BSD-2-Clause`) and **Deno (`MIT`)**.
 - **Full notices & SBOM**: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), [licenses/](licenses/), [reports/LICENSE_REPORT.md](reports/LICENSE_REPORT.md), and [reports/sbom-cyclonedx.json](reports/sbom-cyclonedx.json).
 
 ### Additional documentation
 
 | Document | Description |
 | :--- | :--- |
-| [docs/USER_GUIDE.md](docs/USER_GUIDE.md) · [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md) | User guide and essential/optional tools (`main`, PT-BR) |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [docs/SECURITY_ARCHITECTURE.md](docs/SECURITY_ARCHITECTURE.md) | Architecture and security controls (`main`, PT-BR) |
-| [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) · [docs/TESTING.md](docs/TESTING.md) · [docs/BUILD.md](docs/BUILD.md) | Development, testing, and packaging guides (`main`, PT-BR) |
-| [CHANGELOG.md](CHANGELOG.md) · [ROADMAP.md](ROADMAP.md) | Changelog (`main`) and project roadmap (PT-BR) |
-| [`refactor/dual-interface-audit` branch](https://github.com/filipedepaulasilva/MediaForge/tree/refactor/dual-interface-audit) | Full **`v1.0.0-rc.2`** source code and updated documentation |
-| [FORMAT_COMPATIBILITY.md (RC.2)](https://github.com/filipedepaulasilva/MediaForge/blob/refactor/dual-interface-audit/docs/FORMAT_COMPATIBILITY.md) | Audited compatibility matrix of all 799 rules (`v1.0.0-rc.2`, PT-BR) |
-| [M10](https://github.com/filipedepaulasilva/MediaForge/blob/refactor/dual-interface-audit/reports/M10_RELEASE_READINESS.md) · [M11](https://github.com/filipedepaulasilva/MediaForge/blob/refactor/dual-interface-audit/reports/M11_DUAL_INTERFACE_REPORT.md) · [M12](https://github.com/filipedepaulasilva/MediaForge/blob/refactor/dual-interface-audit/reports/M12_FINAL_VALIDATION.md) · [Final Audit](https://github.com/filipedepaulasilva/MediaForge/blob/refactor/dual-interface-audit/reports/FINAL_AUDIT.md) | Official M10, M11, M12, and final audit reports for `v1.0.0-rc.2` (PT-BR) |
+| [docs/USER_GUIDE.md](docs/USER_GUIDE.md) | User guide (PT-BR) |
+| [docs/FORMAT_COMPATIBILITY.md](docs/FORMAT_COMPATIBILITY.md) | Full compatibility matrix of all 799 rules (PT-BR) |
+| [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md) | Essential and optional external tools (PT-BR) |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Architecture and unified dual-interface infrastructure (PT-BR) |
+| [docs/SECURITY_ARCHITECTURE.md](docs/SECURITY_ARCHITECTURE.md) | Threat model and security controls (PT-BR) |
+| [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) · [docs/TESTING.md](docs/TESTING.md) · [docs/BUILD.md](docs/BUILD.md) | Development, testing, and packaging guides (PT-BR) |
+| [CHANGELOG.md](CHANGELOG.md) · [ROADMAP.md](ROADMAP.md) | Changelog and project roadmap (PT-BR) |
+| [reports/M10_RELEASE_READINESS.md](reports/M10_RELEASE_READINESS.md) · [reports/M11_DUAL_INTERFACE_REPORT.md](reports/M11_DUAL_INTERFACE_REPORT.md) · [reports/M12_FINAL_VALIDATION.md](reports/M12_FINAL_VALIDATION.md) | Milestone M10, M11, and M12 validation reports (PT-BR) |
+| [reports/FINAL_AUDIT.md](reports/FINAL_AUDIT.md) · [homologacao/GUIA_DE_TESTES.md](homologacao/GUIA_DE_TESTES.md) | Final audit and `v1.0.0-rc.2` manual validation kit (PT-BR) |

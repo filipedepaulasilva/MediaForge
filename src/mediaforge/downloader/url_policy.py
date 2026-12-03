@@ -79,21 +79,31 @@ class ValidatedUrl:
     is_local: bool = False
 
 
+def _extract_ip(host: str) -> ipaddress.IPv4Address | ipaddress.IPv6Address | None:
+    try:
+        ip = ipaddress.ip_address(host.strip("[]"))
+    except ValueError:
+        return None
+    if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped is not None:
+        return ip.ipv4_mapped
+    return ip
+
+
 def _is_loopback_host(host: str) -> bool:
     if host in {"localhost", "127.0.0.1", "::1"}:
         return True
-    try:
-        return ipaddress.ip_address(host).is_loopback
-    except ValueError:
-        return False
+    ip = _extract_ip(host)
+    return bool(ip and ip.is_loopback)
 
 
 def _is_private_non_loopback_ip(host: str) -> bool:
-    try:
-        ip = ipaddress.ip_address(host)
-        return (ip.is_private or ip.is_link_local or ip.is_reserved) and not ip.is_loopback
-    except ValueError:
+    ip = _extract_ip(host)
+    if ip is None:
         return False
+    return bool(
+        (ip.is_private or ip.is_link_local or ip.is_reserved or ip.is_unspecified or ip.is_multicast)
+        and not ip.is_loopback
+    )
 
 
 def validate_download_url(

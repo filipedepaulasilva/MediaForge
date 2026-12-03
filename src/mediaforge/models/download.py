@@ -97,5 +97,6 @@ class DownloadRequest:
     selected_playlist_indices: list[int] | None = None
     playlist_subfolder: bool = True
     playlist_numbering: bool = True
+    prefer_compatible_mp4: bool = True
     post_convert_format: str = ""
     title_hint: str = ""

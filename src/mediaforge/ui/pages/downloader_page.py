@@ -26,6 +26,7 @@ from mediaforge.models.download import AnalyzedMedia, DownloadRequest
 from mediaforge.models.task import TaskItem, TaskResult
 from mediaforge.services.app_context import AppContext
 from mediaforge.services.task_manager import TaskContext
+from mediaforge.ui.mode_manager import InterfaceModeManager
 from mediaforge.ui.widgets.output_dir_picker import OutputDirPicker
 from mediaforge.ui.widgets.page_header import PageHeader
 from mediaforge.utilities.formatters import format_bytes, format_duration
@@ -33,11 +34,17 @@ from mediaforge.workers.qt_bridge import run_in_background
 
 
 class DownloaderPage(QWidget):
-    """Interface completa do MediaForge Downloader sem bloquear a UI."""
+    """Interface avancada completa do MediaForge Downloader sem bloquear a UI."""
 
-    def __init__(self, ctx: AppContext, parent: QWidget | None = None) -> None:
+    def __init__(
+        self,
+        ctx: AppContext,
+        mode_manager: InterfaceModeManager | None = None,
+        parent: QWidget | None = None,
+    ) -> None:
         super().__init__(parent)
         self._ctx = ctx
+        self._mode_manager = mode_manager
         self._analyzed: AnalyzedMedia | None = None
 
         layout = QVBoxLayout(self)
@@ -126,6 +133,9 @@ class DownloaderPage(QWidget):
         self.quality_combo = QComboBox()
         self.quality_combo.addItem("Melhor qualidade disponível", None)
 
+        self.stream_combo = QComboBox()
+        self.stream_combo.addItem("Automático (melhor stream compatível)", "")
+
         self.video_container_combo = QComboBox()
         for ext in ("mp4", "mkv", "webm"):
             self.video_container_combo.addItem(ext.upper(), ext)
@@ -136,6 +146,7 @@ class DownloaderPage(QWidget):
 
         left_form.addRow("Modo:", self.mode_combo)
         left_form.addRow("Qualidade disponível:", self.quality_combo)
+        left_form.addRow("Stream específico:", self.stream_combo)
         left_form.addRow("Formato de vídeo:", self.video_container_combo)
         left_form.addRow("Formato de áudio:", self.audio_format_combo)
         form_row.addLayout(left_form, stretch=1)
@@ -179,9 +190,27 @@ class DownloaderPage(QWidget):
 
         self.analyze_btn.clicked.connect(self._analyze_url)
         self.url_edit.returnPressed.connect(self._analyze_url)
+        self.url_edit.textChanged.connect(self._on_url_changed)
         self.mode_combo.currentIndexChanged.connect(self._sync_mode_fields)
         self.download_btn.clicked.connect(self._enqueue_download)
         self._sync_mode_fields()
+        if self._mode_manager is not None:
+            self._mode_manager.shared_url_changed.connect(self._sync_from_shared_url)
+
+    def _on_url_changed(self, text: str) -> None:
+        if self._mode_manager is not None:
+            self._mode_manager.update_shared_download_state(text)
+
+    def _sync_from_shared_url(self, url: str) -> None:
+        if self.url_edit.text().strip() != url:
+            self.url_edit.blockSignals(True)
+            self.url_edit.setText(url)
+            self.url_edit.blockSignals(False)
+        if self._mode_manager is not None:
+            media = self._mode_manager.shared_analyzed_media
+            if media is not None and media.url == url:
+                self._analyzed = media
+                self._render_analyzed(media)
 
     def _sync_mode_fields(self) -> None:
         is_video = self.mode_combo.currentData() == "video"
@@ -208,6 +237,8 @@ class DownloaderPage(QWidget):
 
         def _on_ok(media: AnalyzedMedia) -> None:
             self._analyzed = media
+            if self._mode_manager is not None:
+                self._mode_manager.update_shared_download_state(url, media)
             self._render_analyzed(media)
 
         def _on_err(exc: Exception) -> None:
@@ -251,11 +282,19 @@ class DownloaderPage(QWidget):
         self.quality_combo.clear()
         self.quality_combo.addItem("Melhor qualidade disponível", None)
         for h in media.available_heights:
-            # Estima tamanho do melhor stream daquela altura quando informado pelo motor
             matching = [f for f in media.formats if f.height == h and f.has_video]
             est_size = next((f.estimated_size_bytes for f in matching if f.estimated_size_bytes), None)
             size_hint = f" (~{format_bytes(est_size)})" if est_size else ""
             self.quality_combo.addItem(f"{h}p{size_hint}", h)
+
+        # Popula streams tecnicos reais (codec + fps + tamanho) para selecao avancada opcional
+        self.stream_combo.clear()
+        self.stream_combo.addItem("Automático (melhor stream compatível)", "")
+        for fmt in media.formats[:40]:
+            fps_s = f" {fmt.fps:.0f}fps" if fmt.fps else ""
+            sz_s = f" • {format_bytes(fmt.estimated_size_bytes)}" if fmt.estimated_size_bytes else ""
+            label = f"[{fmt.format_id}] {fmt.ext.upper()} {fmt.resolution}{fps_s} (v:{fmt.vcodec} / a:{fmt.acodec}){sz_s}"
+            self.stream_combo.addItem(label, fmt.format_id)
 
     def _enqueue_download(self) -> None:
         url = self.url_edit.text().strip()
@@ -280,6 +319,7 @@ class DownloaderPage(QWidget):
             output_dir=self.output_picker.current_dir(),
             mode=mode,
             max_height=self.quality_combo.currentData(),
+            format_id=str(self.stream_combo.currentData() or ""),
             video_container=str(self.video_container_combo.currentData() or "mp4"),
             audio_format=str(self.audio_format_combo.currentData() or "mp3"),
             audio_bitrate_kbps=int(self.audio_bitrate_combo.currentData() or 192),

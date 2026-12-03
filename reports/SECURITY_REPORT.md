@@ -1,37 +1,39 @@
-# Relatório de Segurança — MediaForge
+# Relatório de Segurança — MediaForge v1.0.0-rc.2
 
-- **Versão auditada**: `1.0.0-rc.1`
-- **Data**: `2026-12-02`
+- **Data**: 2026-12-02
+- **Escopo**: Código-fonte (`src/mediaforge/`), dependências (`uv.lock` / `requirements.lock`), empacotamento Windows x64 e Interface Dupla (`Modo Simples` + `Modo Avançado`).
 
-## 1. Análise Estática (SAST — Bandit)
-- **Comando**: `bandit -c pyproject.toml -r src`
-- **Resultado**: **0 alertas** (0 High, 0 Medium, 0 Low), sem uso de `# nosec`.
-- **Achados encontrados e corrigidos durante M7**:
-  1. `B202` (High — `z7.extractall` em `archive_engine.py`): substituído por `z7.extract(path=stage, targets=target_names)` extraindo exclusivamente os alvos previamente validados por `validate_archive_members()`.
-  2. `B310` (Medium ×4 — `urllib.request.urlopen` em `dependency_manager.py`, `update_service.py`, `ocr_engine.py`): migrado para `requests.get(..., timeout=..., stream=True)` com TLS verificado via `certifi` + validação prévia de esquema HTTPS e allowlist de domínios oficiais do GitHub.
-  3. `B607` (Low ×2 — caminho parcial `explorer.exe` em `formatters.py`): substituído por caminho absoluto resolvido a partir de `%WINDIR%\explorer.exe`.
+---
 
-## 2. Auditoria de Dependências (SCA — `pip-audit`)
-- **Comando**: `pip-audit --desc off`
-- **Resultado**: **`No known vulnerabilities found`** em todas as 98 dependências resolvidas em `uv.lock`.
+## 1. Resultados das Auditorias Automatizadas
 
-## 3. Controles de Segurança Validados por Testes Automatizados
-Cobertura da camada crítica `src/mediaforge/security/`: **94.1%** (meta mínima: 90%).
-
-| Vetor de Ameaça | Controle Implementado | Status de Teste |
+| Controle / Ferramenta | Resultado Real | Detalhes |
 | :--- | :--- | :--- |
-| Sobrescrita/perda de arquivos originais | Staging `.mediaforge.tmp` + validação independente + `os.replace` atômico + resolução de colisões `arquivo (1).ext` | Aprovado |
-| Exclusão acidental de arquivos do usuário | `safe_remove_temp_file()` recusa remover qualquer arquivo sem marcador `.mediaforge.tmp` | Aprovado |
-| Injeção de comandos / shell | `shell=False` estrito, rejeição de comandos string e bytes nulos (`\x00`), encerramento da árvore de processos | Aprovado |
-| Zip Slip / Path Traversal / UNC / ADS | `validate_member_target()` bloqueia `..`, `/etc/passwd`, `C:\...`, `\\server\share`, `:` e `\x00` antes de extrair | Aprovado (incl. ataque ZIP real) |
-| Links simbólicos e hardlinks maliciosos | Rejeição de symlinks/hardlinks/dispositivos em ZIP, TAR, 7Z e RAR | Aprovado (incl. ataque TAR real) |
-| Archive bombs | Limites de contagem de entradas, tamanho por arquivo, tamanho total, taxa de compressão e leitura em streaming | Aprovado |
-| Executáveis disfarçados e extensões falsas | Detecção de magic bytes (`MZ`/PE, `ELF` e 31 assinaturas conhecidas) | Aprovado |
-| Injeção de fórmulas em CSV (DDE/Excel) | `sanitize_csv_cell()` neutraliza `=`, `+`, `-`, `@`, `\t`, `\r` preservando números negativos legítimos | Aprovado |
-| Vazamento de segredos em logs | `LogRedactorFilter` redige senhas, tokens, Bearer, query params e flags `-p` | Aprovado |
-| Execução de macros / DRM / paywalls | Macros nunca executadas; EPUBs com DRM e plataformas DRM bloqueados; sem `cookiesfrombrowser` nem `remote_components` | Aprovado |
+| **Bandit (SAST)** | **0 alertas** | `16.770` linhas analisadas (`pyproject.toml`, High: 0, Medium: 0, Low: 0, `#nosec`: 0) |
+| **pip-audit (CVEs)** | **0 vulnerabilidades** | Todos os 45 pacotes runtime e 50 dev verificados |
+| **Suíte de Segurança (`tests/security/`)** | **67/67 aprovados** | Inclui 12 novos testes de regressão M10 + teste de abertura segura M11 |
+| **Cobertura `src/mediaforge/security/`** | **93,87%** | Meta ≥ 90% superada |
+| **Subprocessos seguros (`shell=True`)** | **0 ocorrências** | Todas as execuções usam lista de argumentos com `shell=False` |
+| **Vazamento de segredos / caminhos pessoais** | **0 ocorrências** | Logs rotativos + Diagnóstico Avançado + exportação passam por `redact_sensitive_text` / `sanitize_diagnostic_text` |
 
-## 4. Riscos Residuais Documentados
-- **Assinatura digital Authenticode**: os binários open source gerados localmente não possuem certificado comercial EV; o Windows Defender SmartScreen pode exibir aviso na primeira execução. Os usuários devem validar o hash SHA-256 em `SHA256SUMS.txt`.
-- **Motores externos opcionais**: ferramentas instaladas separadamente pelo usuário (LibreOffice, Calibre, Pandoc, Tesseract, 7-Zip) dependem das atualizações de segurança de seus respectivos mantenedores.
-- **YouTube em rede externa**: testes automatizados validam URL policy, opções seguras do `yt-dlp` e download real em servidor HTTP local; validação contra o YouTube ao vivo depende de mídia pública autorizada em rede externa durante a validação manual.
+---
+
+## 2. Garantias Mantidas Igualmente no Modo Simples e no Modo Avançado
+O Modo Simples **nunca** reduz nem desativa controles de segurança:
+1. **Preservação absoluta dos arquivos originais**: nenhum arquivo de entrada é alterado ou apagado automaticamente.
+2. **Escrita atômica com staging exclusivo**: toda saída grava em `.mediaforge.tmp` (ou `.mf_dl_<hash>.mediaforge.tmp` no Downloader), valida existência/tamanho/estrutura e só promove após sucesso.
+3. **Prevenção contra sobrescrita**: colisões de nomes recebem sufixo incremental `arquivo (1).ext`, `arquivo (2).ext`.
+4. **Abertura segura pós-operação (`open_file_safely`)**: ao clicar em **Abrir arquivo** no banner de conclusão, extensões executáveis (`.exe`, `.bat`, `.cmd`, `.com`, `.msi`, `.ps1`, `.vbs`, `.js`, `.jse`, `.scr`, `.pif`, `.dll`) **nunca** são executadas — apenas selecionadas no Windows Explorer.
+5. **Defesa contra arquivos maliciosos**: validação de 33 assinaturas de magic bytes (bloqueando PE/ELF disfarçados), bloqueio de Zip Slip, Path Traversal, symlinks maliciosos, archive bombs (razão de compressão, número de entradas e tamanho total) e CSV Formula Injection.
+6. **Hardening de Rede e Downloader (`url_policy.py`)**:
+   - Bloqueio de protocolos perigosos (`file://`, `javascript:`, `ftp://`, `data:`).
+   - Bloqueio de destinos locais/privados e variantes SSRF adicionadas em M10: `127.0.0.1`, `localhost`, `0.0.0.0`, `::`, endereços link-local/cloud metadata (`169.254.169.254`), multicast e **IPv4-mapped IPv6** (`::ffff:127.0.0.1`, `::ffff:192.168.x.x`, `::ffff:169.254.169.254`).
+   - Bloqueio explícito de plataformas DRM/paywalls, proibição de `cookiesfrombrowser` e proibição de `remote_components` no `yt-dlp`.
+7. **Hardening de CLI de compactados (`archive_engine.py`)**: validação de senhas contra caracteres de controle/injeção (`_validate_cli_password`) e separador `--` antes dos caminhos de arquivo passados ao `7z`.
+8. **Privacidade e Telemetria Zero**: zero analytics, zero envio de arquivos do usuário para nuvem, zero coleta de credenciais e diagnóstico exportado automaticamente sanitizado (`<USER_HOME>` e `<REDACTED>`).
+
+---
+
+## 3. Riscos Residuais Conhecidos e Transparência
+- **SmartScreen em executáveis não assinados**: sem certificado Authenticode pago, o Windows Defender SmartScreen pode alertar na primeira execução. Mitigação: publicação de `SHA256SUMS.txt` e código aberto auditável.
+- **Processamento de formatos complexos (PDF, FFmpeg, Pillow, LibreOffice)**: bibliotecas de mídia/documentos historicamente podem apresentar vulnerabilidades upstream; mitigação via atualizações periódicas monitoradas por `pip-audit`, SBOM CycloneDX 1.5 e builds recentes.

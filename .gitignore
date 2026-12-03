@@ -28,6 +28,10 @@ output/
 *.7z
 *.tar.gz
 !tests/fixtures/static/**
+!homologacao/arquivos_teste/*.zip
+!homologacao/arquivos_teste/*.7z
+homologacao/resultados/*
+!homologacao/resultados/.gitkeep
 
 # Testes, cobertura e linters
 .pytest_cache/

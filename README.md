@@ -15,7 +15,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/static/v1?label=Licen%C3%A7a&message=MIT&color=2563EB&style=flat-square" alt="Licença MIT"></a>
-  <a href="https://github.com/filipedepaulasilva/MediaForge/tree/refactor/dual-interface-audit"><img src="https://img.shields.io/static/v1?label=Vers%C3%A3o&message=1.0.0-rc.1%20%7C%20RC.2%20em%20homologa%C3%A7%C3%A3o&color=F97316&style=flat-square" alt="main em 1.0.0-rc.1 e RC.2 em homologação"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/static/v1?label=Vers%C3%A3o&message=1.0.0-rc.2&color=F97316&style=flat-square" alt="Versão 1.0.0-rc.2"></a>
   <a href="#instalação-e-uso"><img src="https://img.shields.io/static/v1?label=Plataforma&message=Windows%2010%2F11%20x64&color=0F172A&style=flat-square" alt="Windows 10/11 x64"></a>
   <a href="#documentação-técnica"><img src="https://img.shields.io/static/v1?label=Linguagem&message=Python%203.12%2B%20%C2%B7%20PySide6&color=1D4ED8&style=flat-square" alt="Python 3.12+ e PySide6"></a>
   <a href="https://github.com/filipedepaulasilva/MediaForge/actions/workflows/ci.yml"><img src="https://github.com/filipedepaulasilva/MediaForge/actions/workflows/ci.yml/badge.svg?branch=main" alt="Status do CI"></a>
@@ -25,13 +25,12 @@
   <img src="assets/banner.png" alt="MediaForge — Interface Dupla: Modo Simples e Modo Avançado" width="100%">
 </p>
 
-> [!IMPORTANT]
-> **Estado atual das branches**: a branch `main` ainda contém o código da **`v1.0.0-rc.1`**. A nova versão **`v1.0.0-rc.2`** — com **Interface Dupla** (Modo Simples + Modo Avançado) e os resultados completos dos marcos **M10, M11 e M12** — encontra-se em **fase final de homologação** na branch **[`refactor/dual-interface-audit`](https://github.com/filipedepaulasilva/MediaForge/tree/refactor/dual-interface-audit)**. As capturas de tela e esta apresentação na `main` foram atualizadas exclusivamente como documentação antecipada da `v1.0.0-rc.2`, antes do merge definitivo e da publicação de releases.
+> [!NOTE]
+> **Release Candidate `v1.0.0-rc.2`**: versão em fase final de homologação manual. Os instaladores oficiais e pacotes portáteis serão publicados na aba Releases após a validação final e promoção para a versão `1.0.0` estável.
 
 ## Índice
 
 - [Sobre o MediaForge](#sobre-o-mediaforge)
-- [Apresentação da RC.2 e Estado das Branches](#apresentação-da-rc2-e-estado-das-branches)
 - [Duas Interfaces para Cada Necessidade](#duas-interfaces-para-cada-necessidade)
   - [Modo Simples](#modo-simples)
   - [Modo Avançado](#modo-avançado)
@@ -56,25 +55,6 @@ Ele foi pensado para substituir sites cheios de anúncios, limites artificiais e
 - **Conversão em lote**: converta vários arquivos ou pastas inteiras de uma só vez com fila organizada e cancelamento seguro.
 - **Aceleração por hardware**: suporte a **NVIDIA NVENC**, **Intel Quick Sync (QSV)** e **AMD AMF**, ativado somente após teste real de codificação no equipamento, com retorno automático para CPU em caso de incompatibilidade.
 - **Duas interfaces na `v1.0.0-rc.2`**: **Modo Simples** (padrão para o dia a dia) e **Modo Avançado** (controle técnico completo), operando sobre a mesma base e alternáveis em tempo real.
-
----
-
-## Apresentação da RC.2 e Estado das Branches
-
-Para total transparência com usuários e colaboradores, o repositório mantém hoje duas branches ativas:
-
-| Branch | Versão do código | O que contém | Situação |
-| :--- | :--- | :--- | :--- |
-| **`main`** (branch atual) | `v1.0.0-rc.1` | Base inicial com interface única (11 módulos) + documentação e capturas atualizadas | Preservada intacta até aprovação final da RC.2 |
-| **[`refactor/dual-interface-audit`](https://github.com/filipedepaulasilva/MediaForge/tree/refactor/dual-interface-audit)** | **`v1.0.0-rc.2`** | **Interface Dupla** (Modo Simples + Modo Avançado), auditoria M10, central de Diagnóstico Avançado, 152 testes aprovados e kit de homologação | **Em homologação manual** (aguardando validação final para merge na `main`) |
-
-### Principais avanços da `v1.0.0-rc.2` (Marcos M10, M11 e M12)
-
-- **Interface Dupla sobre infraestrutura única (M11)**: abertura padrão no **Modo Simples** (zero jargões técnicos, fluxo em 3 passos e 27 ações prontas em *Mais ferramentas*), com alternância instantânea para o **Modo Avançado** via **`Ctrl+M`** sem reiniciar nem interromper tarefas.
-- **Auditoria real de motores e segurança (M10)**: verificação real de encoders CPU/GPU no FFmpeg LGPL (bloqueando encoders instáveis automaticamente), fallback GPU → CPU em tempo de execução, staging temporário com resolução de colisões no Downloader, endurecimento contra SSRF/IPv6 e matriz auditada com **799 regras**.
-- **Validação ampliada e empacotamento verificável (M12)**: **149 testes principais + 3 testes E2E reais** nos artefatos empacotados, **86,24%** de cobertura global, **93,87%** de cobertura de segurança e zero alertas em `ruff`, `mypy`, `bandit` e `pip-audit`.
-
-Acesse diretamente a branch da RC.2 para acompanhar o código e os relatórios completos: **[`refactor/dual-interface-audit`](https://github.com/filipedepaulasilva/MediaForge/tree/refactor/dual-interface-audit)**.
 
 ---
 
@@ -144,7 +124,7 @@ O **Modo Avançado** destina-se a usuários que precisam ajustar cada detalhe da
 - **E-books**: criação e leitura nativa de EPUB (TXT/MD/HTML → EPUB e EPUB → TXT/HTML/PDF); formatos MOBI, AZW3 e FB2 via Calibre CLI opcional, sem remoção de DRM.
 - **Legendas**: conversão entre SRT, VTT, ASS e SSA, ajuste de sincronização temporal, correção de codificação, extração e incorporação em vídeos.
 
-### Tabela resumida de formatos e nível de validação (RC.2)
+### Tabela resumida de formatos e nível de validação
 
 O MediaForge diferencia de forma transparente o que já funciona nativamente, o que tem reconstrução aproximada/validação parcial e o que depende de componentes opcionais instalados pelo usuário:
 
@@ -161,7 +141,7 @@ O MediaForge diferencia de forma transparente o que já funciona nativamente, o 
 | **Legendas** | SRT, VTT, ASS, SSA (conversão, sincronização, encoding, extração e incorporação) | Simplificação de estilos ao converter ASS/SSA → SRT/VTT | — |
 | **Downloader** | `yt-dlp` + `yt-dlp-ejs` + Deno validados em ambiente local controlado (MP4 compatível, áudio, playlists, staging atômico) | Teste ao vivo no YouTube público pendente da homologação manual | Node.js ≥ 20 (alternativa opcional ao Deno) |
 
-**Explicitamente não suportado**: vetorização de imagem raster para SVG, criação de arquivos RAR, edição de camadas proprietárias PSD, remoção de DRM e quebra de senhas. Consulte a matriz completa auditada da RC.2 em [FORMAT_COMPATIBILITY.md (branch RC.2)](https://github.com/filipedepaulasilva/MediaForge/blob/refactor/dual-interface-audit/docs/FORMAT_COMPATIBILITY.md) e a lista de ferramentas em [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md).
+**Explicitamente não suportado**: vetorização de imagem raster para SVG, criação de arquivos RAR, edição de camadas proprietárias PSD, remoção de DRM e quebra de senhas. Consulte a matriz completa em [docs/FORMAT_COMPATIBILITY.md](docs/FORMAT_COMPATIBILITY.md) e a lista de ferramentas em [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md).
 
 > **Aviso de uso responsável**: o **MediaForge Downloader** destina-se exclusivamente a conteúdos de sua própria titularidade, de domínio público ou cujo download seja expressamente autorizado pelos detentores de direitos e pelos termos da plataforma. O MediaForge não remove DRM, não contorna paywalls e não acessa cookies ou senhas de navegadores.
 
@@ -170,7 +150,7 @@ O MediaForge diferencia de forma transparente o que já funciona nativamente, o 
 ## Instalação e Uso
 
 > [!IMPORTANT]
-> **Releases oficiais ainda não publicadas**: o projeto encontra-se em homologação da `v1.0.0-rc.2` (na branch [`refactor/dual-interface-audit`](https://github.com/filipedepaulasilva/MediaForge/tree/refactor/dual-interface-audit)). Os instaladores oficiais e pacotes portáteis serão disponibilizados na aba Releases do GitHub após a conclusão da homologação. Até lá, usuários avançados e contribuidores podem executar ou compilar o aplicativo pelo código-fonte (veja [Documentação Técnica](#documentação-técnica)).
+> **Releases oficiais ainda não publicadas**: a `v1.0.0-rc.2` encontra-se em homologação final. Os instaladores oficiais e pacotes portáteis serão disponibilizados na página de Releases do repositório assim que a homologação for concluída. Até lá, usuários avançados e contribuidores podem executar ou compilar o aplicativo pelo código-fonte (veja [Documentação Técnica](#documentação-técnica)).
 
 ### Requisitos mínimos
 
@@ -189,7 +169,7 @@ O MediaForge diferencia de forma transparente o que já funciona nativamente, o 
    - Extraia o arquivo `.zip` em qualquer pasta gravável ou pendrive.
    - Abra `MediaForge.exe`. O arquivo `portable.marker` mantém configurações, histórico e cache contidos dentro da própria pasta.
 
-### Como começar a usar (RC.2)
+### Como começar a usar
 
 1. Abra o **MediaForge** — na primeira abertura, o **Modo Simples** é carregado automaticamente.
 2. Escolha **Converter arquivos** ou **Baixar vídeos e áudios** (ou clique em **Mais ferramentas** para tarefas como juntar PDFs ou reduzir o tamanho de vídeos e imagens).
@@ -214,7 +194,7 @@ Compare o código exibido em `Hash` com o valor listado no arquivo oficial `SHA2
 
 ## Qualidade e Segurança
 
-Os resultados abaixo refletem as medições reais dos marcos **M10, M11 e M12** na branch **`v1.0.0-rc.2`** ([M12_FINAL_VALIDATION.md](https://github.com/filipedepaulasilva/MediaForge/blob/refactor/dual-interface-audit/reports/M12_FINAL_VALIDATION.md), [TEST_REPORT.md](https://github.com/filipedepaulasilva/MediaForge/blob/refactor/dual-interface-audit/reports/TEST_REPORT.md) e [SECURITY_REPORT.md](https://github.com/filipedepaulasilva/MediaForge/blob/refactor/dual-interface-audit/reports/SECURITY_REPORT.md)):
+Os resultados abaixo refletem as medições reais executadas nos marcos **M10, M11 e M12** para a **`v1.0.0-rc.2`** (detalhes em [reports/M12_FINAL_VALIDATION.md](reports/M12_FINAL_VALIDATION.md), [reports/TEST_REPORT.md](reports/TEST_REPORT.md) e [reports/SECURITY_REPORT.md](reports/SECURITY_REPORT.md)):
 
 | Indicador (`v1.0.0-rc.2`) | Resultado real | Observação |
 | :--- | :--- | :--- |
@@ -238,7 +218,7 @@ Os resultados abaixo refletem as medições reais dos marcos **M10, M11 e M12** 
 ### Limitações conhecidas e testes pendentes de homologação
 
 - **Instalação interativa em Windows limpo**: o instalador Inno Setup foi gerado e validado quanto ao executável e SHA-256, mas o fluxo interativo completo em uma máquina Windows 10/11 limpa aguarda a homologação manual.
-- **Download ao vivo no YouTube público**: os testes automatizados validam `yt-dlp` + `yt-dlp-ejs` + Deno contra servidor HTTP local controlado; o teste ao vivo com mídia pública autorizada faz parte do [guia de homologação (branch RC.2)](https://github.com/filipedepaulasilva/MediaForge/blob/refactor/dual-interface-audit/homologacao/GUIA_DE_TESTES.md).
+- **Download ao vivo no YouTube público**: os testes automatizados validam `yt-dlp` + `yt-dlp-ejs` + Deno contra servidor HTTP local controlado; o teste ao vivo com mídia pública autorizada faz parte do [guia de homologação](homologacao/GUIA_DE_TESTES.md).
 - **Componentes opcionais externos**: LibreOffice, Pandoc, Tesseract, Calibre, ImageMagick e 7-Zip foram validados quanto à detecção, avisos contextuais e degradação graciosa (sem execução com binários reais instalados no ambiente de build).
 - **Verificação dos workflows remotos no GitHub Actions**: conferência visual pendente na aba Actions do repositório.
 - **Limitações técnicas conhecidas**: PDF → DOCX é reconstrução textual aproximada (PDFs digitalizados exigem Tesseract OCR); em builds LGPL de FFmpeg sem GPU compatível, HEVC por CPU pode ficar indisponível caso o encoder falhe no teste real (com seleção automática de H.264/AV1/VP9); os binários abertos ainda não possuem assinatura digital Authenticode comercial.
@@ -258,14 +238,14 @@ Esta seção reúne informações direcionadas a desenvolvedores, empacotadores 
 
 ### Arquitetura
 
-O MediaForge separa estritamente a interface gráfica (`ui/`) dos motores de conversão/download (`engines/`, `downloader/`), da camada de segurança (`security/`) e do armazenamento (`storage/`). Na `v1.0.0-rc.2`, o **Modo Simples** e o **Modo Avançado** compartilham uma **única infraestrutura** (`AppContext`, `TaskManager`, `TaskQueuePanel`, `FormatRegistry` e SQLite), coordenada pelo `InterfaceModeManager` (`~12,16 ms` por alternância). Consulte [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (RC.1 na `main`) ou [ARCHITECTURE.md (branch RC.2)](https://github.com/filipedepaulasilva/MediaForge/blob/refactor/dual-interface-audit/docs/ARCHITECTURE.md).
+O MediaForge separa estritamente a interface gráfica (`ui/`) dos motores de conversão/download (`engines/`, `downloader/`), da camada de segurança (`security/`) e do armazenamento (`storage/`). O **Modo Simples** e o **Modo Avançado** compartilham uma **única infraestrutura**: mesma instância de `AppContext`, mesmos motores, mesmo `TaskManager`, mesma fila (`TaskQueuePanel`), mesmo banco SQLite e a mesma fonte única de verdade em `src/mediaforge/core/format_registry.py`. A coordenação de estado entre modos ocorre via `InterfaceModeManager` (`~12,16 ms` por alternância em benchmark). Consulte a visão completa de camadas em [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ### Instalação pelo código-fonte
 
 Pré-requisitos: Windows 10/11 x64, Python 3.12+, Git e [`uv`](https://docs.astral.sh/uv/).
 
 ```powershell
-# 1. Clonar o repositório (use -b refactor/dual-interface-audit para testar a v1.0.0-rc.2)
+# 1. Clonar o repositório e instalar dependências reproduzíveis
 git clone https://github.com/filipedepaulasilva/MediaForge.git
 cd MediaForge
 uv sync --extra dev
@@ -309,17 +289,19 @@ Contribuições, relatos de falhas e melhorias de documentação são bem-vindos
 ### Licenciamento e avisos de terceiros
 
 - **Código-fonte do MediaForge**: [MIT License](LICENSE).
-- **Conformidade LGPL e redistribuição**: o empacotamento utiliza obrigatoriamente **PyInstaller `--onedir`** mantendo DLLs substituíveis para conformidade com `PySide6` (`LGPL-3.0-only`) e `py7zr` (`LGPL-2.1-or-later`), sem dependências GPL/AGPL no bundle Python (`45` pacotes de runtime e `50` de desenvolvimento na RC.2). O pacote inclui exclusivamente **FFmpeg `win64-lgpl-shared`** (com OpenH264 sob `BSD-2-Clause`) e **Deno (`MIT`)**.
+- **Conformidade LGPL e redistribuição**: o empacotamento utiliza obrigatoriamente **PyInstaller `--onedir`** mantendo DLLs substituíveis para conformidade com `PySide6` (`LGPL-3.0-only`) e `py7zr` (`LGPL-2.1-or-later`), sem dependências GPL/AGPL no bundle Python (`45` pacotes de runtime e `50` de desenvolvimento). O pacote inclui exclusivamente **FFmpeg `win64-lgpl-shared`** (com OpenH264 sob `BSD-2-Clause`) e **Deno (`MIT`)**.
 - **Avisos completos e SBOM**: consulte [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), a pasta [licenses/](licenses/), [reports/LICENSE_REPORT.md](reports/LICENSE_REPORT.md) e [reports/sbom-cyclonedx.json](reports/sbom-cyclonedx.json).
 
 ### Documentação complementar
 
 | Documento | Conteúdo |
 | :--- | :--- |
-| [docs/USER_GUIDE.md](docs/USER_GUIDE.md) · [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md) | Guia de uso e lista de ferramentas essenciais/opcionais (`main`) |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [docs/SECURITY_ARCHITECTURE.md](docs/SECURITY_ARCHITECTURE.md) | Arquitetura e controles de segurança (`main`) |
-| [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) · [docs/TESTING.md](docs/TESTING.md) · [docs/BUILD.md](docs/BUILD.md) | Desenvolvimento, testes e empacotamento (`main`) |
-| [CHANGELOG.md](CHANGELOG.md) · [ROADMAP.md](ROADMAP.md) | Histórico de mudanças (`main`) e planejamento |
-| [Branch `refactor/dual-interface-audit`](https://github.com/filipedepaulasilva/MediaForge/tree/refactor/dual-interface-audit) | Código completo e documentação atualizada da **`v1.0.0-rc.2`** |
-| [FORMAT_COMPATIBILITY.md (RC.2)](https://github.com/filipedepaulasilva/MediaForge/blob/refactor/dual-interface-audit/docs/FORMAT_COMPATIBILITY.md) | Matriz auditada das 799 regras de compatibilidade (`v1.0.0-rc.2`) |
-| [M10](https://github.com/filipedepaulasilva/MediaForge/blob/refactor/dual-interface-audit/reports/M10_RELEASE_READINESS.md) · [M11](https://github.com/filipedepaulasilva/MediaForge/blob/refactor/dual-interface-audit/reports/M11_DUAL_INTERFACE_REPORT.md) · [M12](https://github.com/filipedepaulasilva/MediaForge/blob/refactor/dual-interface-audit/reports/M12_FINAL_VALIDATION.md) · [Auditoria Final](https://github.com/filipedepaulasilva/MediaForge/blob/refactor/dual-interface-audit/reports/FINAL_AUDIT.md) | Relatórios oficiais de auditoria, Interface Dupla e validação final da `v1.0.0-rc.2` |
+| [docs/USER_GUIDE.md](docs/USER_GUIDE.md) | Guia prático de uso do MediaForge |
+| [docs/FORMAT_COMPATIBILITY.md](docs/FORMAT_COMPATIBILITY.md) | Matriz completa das 799 regras de compatibilidade |
+| [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md) | Ferramentas essenciais e componentes opcionais |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Arquitetura de módulos e infraestrutura única |
+| [docs/SECURITY_ARCHITECTURE.md](docs/SECURITY_ARCHITECTURE.md) | Modelo de ameaças e controles de segurança |
+| [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) · [docs/TESTING.md](docs/TESTING.md) · [docs/BUILD.md](docs/BUILD.md) | Guias de desenvolvimento, testes e empacotamento |
+| [CHANGELOG.md](CHANGELOG.md) · [ROADMAP.md](ROADMAP.md) | Histórico de mudanças e planejamento |
+| [reports/M10_RELEASE_READINESS.md](reports/M10_RELEASE_READINESS.md) · [reports/M11_DUAL_INTERFACE_REPORT.md](reports/M11_DUAL_INTERFACE_REPORT.md) · [reports/M12_FINAL_VALIDATION.md](reports/M12_FINAL_VALIDATION.md) | Relatórios técnicos dos marcos M10, M11 e M12 |
+| [reports/FINAL_AUDIT.md](reports/FINAL_AUDIT.md) · [homologacao/GUIA_DE_TESTES.md](homologacao/GUIA_DE_TESTES.md) | Auditoria final e kit de homologação da `v1.0.0-rc.2` |

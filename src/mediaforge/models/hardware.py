@@ -29,10 +29,18 @@ class HardwareCapabilities:
     available_backends: list[HardwareBackend] = field(
         default_factory=lambda: [HardwareBackend.CPU]
     )
+    working_cpu_encoders: set[str] = field(default_factory=set)
+    failed_cpu_encoders: set[str] = field(default_factory=set)
 
     def has_encoder(self, encoder_name: str) -> bool:
         """Verifica se o encoder existe no build real do FFmpeg."""
         return encoder_name in self.ffmpeg_encoders
+
+    def is_cpu_encoder_usable(self, encoder_name: str) -> bool:
+        """Indica se o encoder CPU existe e nao falhou em teste real de codificacao."""
+        if not self.has_encoder(encoder_name):
+            return False
+        return encoder_name not in self.failed_cpu_encoders
 
     def get_working_encoder(self, backend: HardwareBackend, codec: str) -> str | None:
         """Retorna o nome do encoder validado para backend+codec, se disponivel."""

@@ -67,6 +67,31 @@ class HardwareDetector:
         encoders = self._query_ffmpeg_encoders(ffmpeg_bin)
         probes: list[HardwareEncoderProbe] = []
         working_backends: list[HardwareBackend] = [HardwareBackend.CPU]
+        working_cpu: set[str] = set()
+        failed_cpu: set[str] = set()
+
+        # Testa tambem os encoders CPU primarios (evita escolher encoders que crasheiam no build LGPL, ex.: libkvazaar)
+        probed_cpu_names: set[str] = set()
+        for codec, candidates in CPU_ENCODER_CANDIDATES.items():
+            for cpu_enc in candidates:
+                if cpu_enc in probed_cpu_names or cpu_enc not in encoders:
+                    continue
+                probed_cpu_names.add(cpu_enc)
+                ok, details = self._probe_real_encode(ffmpeg_bin, cpu_enc)
+                probes.append(
+                    HardwareEncoderProbe(
+                        backend=HardwareBackend.CPU,
+                        codec=codec,
+                        ffmpeg_encoder=cpu_enc,
+                        available=ok,
+                        tested=True,
+                        details=details,
+                    )
+                )
+                if ok:
+                    working_cpu.add(cpu_enc)
+                    break  # Primeiro encoder CPU funcional para este codec e suficiente
+                failed_cpu.add(cpu_enc)
 
         for backend in (HardwareBackend.NVENC, HardwareBackend.QSV, HardwareBackend.AMF):
             backend_ok = False
@@ -107,6 +132,8 @@ class HardwareDetector:
             probes=probes,
             recommended_backend=recommended,
             available_backends=working_backends,
+            working_cpu_encoders=working_cpu,
+            failed_cpu_encoders=failed_cpu,
         )
         return self._cached
 
@@ -192,9 +219,9 @@ class HardwareDetector:
                 "alternado automaticamente para CPU."
             )
 
-        # Fallback / escolha direta de CPU verificando build real do FFmpeg
+        # Fallback / escolha direta de CPU verificando build real e teste de codificacao
         for cpu_enc in CPU_ENCODER_CANDIDATES.get(codec, (codec,)):
-            if caps.has_encoder(cpu_enc):
+            if caps.is_cpu_encoder_usable(cpu_enc):
                 return cpu_enc, HardwareBackend.CPU, fallback_note
 
         return None, HardwareBackend.CPU, f"Codec '{codec}' não disponível neste build do FFmpeg."

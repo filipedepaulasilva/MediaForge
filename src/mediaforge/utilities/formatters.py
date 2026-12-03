@@ -37,6 +37,27 @@ def format_duration(seconds: float | None) -> str:
     return f"{minutes:02d}:{secs:02d}"
 
 
+_BLOCKED_DIRECT_OPEN_EXTS = frozenset(
+    {".exe", ".bat", ".cmd", ".com", ".msi", ".ps1", ".vbs", ".js", ".jse", ".scr", ".pif", ".dll"}
+)
+
+
+def open_file_safely(path: Path) -> bool:
+    """Abre um arquivo gerado no aplicativo padrao do sistema (recusa executaveis por seguranca)."""
+    resolved = path.expanduser().resolve()
+    if not resolved.is_file():
+        return False
+    if resolved.suffix.lower() in _BLOCKED_DIRECT_OPEN_EXTS:
+        return open_path_in_explorer(resolved)
+    try:
+        from PySide6.QtCore import QUrl  # noqa: PLC0415
+        from PySide6.QtGui import QDesktopServices  # noqa: PLC0415
+
+        return bool(QDesktopServices.openUrl(QUrl.fromLocalFile(str(resolved))))
+    except Exception:
+        return open_path_in_explorer(resolved)
+
+
 def open_path_in_explorer(path: Path) -> bool:
     """Abre a pasta (ou seleciona o arquivo) no Windows Explorer sem usar shell=True."""
     resolved = path.expanduser().resolve()

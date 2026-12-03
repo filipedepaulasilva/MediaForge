@@ -132,3 +132,18 @@ class ThemeMode(StrEnum):
     SYSTEM = "system"
     LIGHT = "light"
     DARK = "dark"
+
+
+class InterfaceMode(StrEnum):
+    """Modos de experiencia da interface dupla do MediaForge."""
+
+    SIMPLE = "simple"
+    ADVANCED = "advanced"
+
+
+class SimpleQualityPreset(StrEnum):
+    """Niveis simplificados de qualidade no Modo Simples."""
+
+    HIGH = "high"
+    BALANCED = "balanced"
+    SMALLER = "smaller"

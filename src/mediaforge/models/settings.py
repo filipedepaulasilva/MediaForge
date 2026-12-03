@@ -11,6 +11,8 @@ from mediaforge.core.constants import (
     MAX_CONCURRENT_TASKS,
     MIN_CONCURRENT_TASKS,
     HardwareBackend,
+    InterfaceMode,
+    SimpleQualityPreset,
     ThemeMode,
 )
 from mediaforge.core.i18n import DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES
@@ -22,6 +24,8 @@ class AppSettings:
 
     theme: str = ThemeMode.SYSTEM.value
     language: str = DEFAULT_LANGUAGE
+    ui_mode: str = InterfaceMode.SIMPLE.value
+    simple_quality: str = SimpleQualityPreset.BALANCED.value
     default_output_dir: str = ""
     max_concurrent_tasks: int = DEFAULT_MAX_CONCURRENT_TASKS
     hardware_backend: str = HardwareBackend.AUTO.value
@@ -40,6 +44,16 @@ class AppSettings:
         """Retorna copia saneada dentro de limites seguros."""
         theme = self.theme if self.theme in {m.value for m in ThemeMode} else ThemeMode.SYSTEM.value
         lang = self.language if self.language in SUPPORTED_LANGUAGES else DEFAULT_LANGUAGE
+        ui_mode = (
+            self.ui_mode
+            if self.ui_mode in {m.value for m in InterfaceMode}
+            else InterfaceMode.SIMPLE.value
+        )
+        simple_quality = (
+            self.simple_quality
+            if self.simple_quality in {q.value for q in SimpleQualityPreset}
+            else SimpleQualityPreset.BALANCED.value
+        )
         conc = max(MIN_CONCURRENT_TASKS, min(MAX_CONCURRENT_TASKS, int(self.max_concurrent_tasks)))
         hw = (
             self.hardware_backend
@@ -56,6 +70,8 @@ class AppSettings:
         return AppSettings(
             theme=theme,
             language=lang,
+            ui_mode=ui_mode,
+            simple_quality=simple_quality,
             default_output_dir=str(self.default_output_dir or ""),
             max_concurrent_tasks=conc,
             hardware_backend=hw,

@@ -32,7 +32,10 @@ def test_main_window_opens_navigates_all_11_pages_and_switches_themes_and_i18n(
     window.show()
 
     assert window.isVisible()
-    assert len(NAV_ITEMS) == 11
+    assert len(NAV_ITEMS) == 12
+    # Abre no Modo Simples por padrao e permite alternar para o Modo Avancado
+    assert window.mode_manager.is_simple
+    window.set_interface_mode("advanced", persist=False)
 
     # Navega por todas as 11 telas reais
     for route, _, _ in NAV_ITEMS:

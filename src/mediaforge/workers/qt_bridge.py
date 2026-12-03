@@ -62,11 +62,22 @@ class AsyncCallRunnable(QRunnable):
         try:
             result = self._fn()
         except Exception as exc:
-            self.signals.failed.emit(exc)
+            try:
+                self.signals.failed.emit(exc)
+            except RuntimeError:
+                _ACTIVE_RUNNABLES.discard(self)
+                return
         else:
-            self.signals.succeeded.emit(result)
+            try:
+                self.signals.succeeded.emit(result)
+            except RuntimeError:
+                _ACTIVE_RUNNABLES.discard(self)
+                return
         finally:
-            self.signals.finished.emit()
+            try:
+                self.signals.finished.emit()
+            except RuntimeError:
+                _ACTIVE_RUNNABLES.discard(self)
 
 
 # Mantem referencia viva aos runnables e seus QObjects de sinais ate concluirem (evita GC prematuro no PySide6)

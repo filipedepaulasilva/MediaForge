@@ -12,34 +12,56 @@ from PySide6.QtWidgets import (
     QFrame,
     QHBoxLayout,
     QLabel,
+    QLineEdit,
     QMessageBox,
     QPushButton,
+    QScrollArea,
     QSpinBox,
     QVBoxLayout,
     QWidget,
 )
 
-from mediaforge.core.constants import STANDARD_AUDIO_BITRATES, STANDARD_VIDEO_RESOLUTIONS, HardwareBackend
+from mediaforge.core.constants import (
+    STANDARD_AUDIO_BITRATES,
+    STANDARD_SAMPLE_RATES,
+    STANDARD_VIDEO_RESOLUTIONS,
+    HardwareBackend,
+)
 from mediaforge.core.format_registry import normalize_ext
 from mediaforge.core.presets import ConversionPreset
 from mediaforge.services.app_context import AppContext
 from mediaforge.ui.dialogs.preset_dialog import PresetManagerDialog
+from mediaforge.ui.mode_manager import InterfaceModeManager
 from mediaforge.ui.widgets.file_drop_zone import FileDropListWidget
 from mediaforge.ui.widgets.output_dir_picker import OutputDirPicker
 from mediaforge.ui.widgets.page_header import PageHeader
 
 
 class ConverterPage(QWidget):
-    """Conversor universal com lote, presets, compatibilidade real e opcoes por categoria."""
+    """Conversor universal avancado com lote, presets, compatibilidade real e parametros tecnicos."""
 
-    def __init__(self, ctx: AppContext, parent: QWidget | None = None) -> None:
+    def __init__(
+        self,
+        ctx: AppContext,
+        mode_manager: InterfaceModeManager | None = None,
+        parent: QWidget | None = None,
+    ) -> None:
         super().__init__(parent)
         self._ctx = ctx
+        self._mode_manager = mode_manager
         self._presets_by_id: dict[str, ConversionPreset] = {}
 
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(4, 4, 4, 8)
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        body = QWidget()
+        layout = QVBoxLayout(body)
+        layout.setContentsMargins(4, 4, 8, 8)
         layout.setSpacing(10)
+        scroll.setWidget(body)
+        outer.addWidget(scroll)
 
         self.header = PageHeader(
             ctx.i18n.t("converter.title"),
@@ -52,6 +74,7 @@ class ConverterPage(QWidget):
         self.drop_list = FileDropListWidget(
             hint_text=ctx.i18n.t("converter.no_files"),
         )
+        self.drop_list.setMaximumHeight(168)
         layout.addWidget(self.drop_list)
 
         # Cartao de configuracao de conversao
@@ -92,16 +115,21 @@ class ConverterPage(QWidget):
             self.resolution_combo.addItem(label, height)
         self.codec_combo = QComboBox()
         self.codec_combo.addItem("Automático (compatível)", "")
-        for codec in ("h264", "hevc", "av1", "vp9", "vp8", "mpeg4", "mpeg2", "prores"):
+        for codec in ("h264", "av1", "vp9", "vp8", "mpeg4", "mpeg2"):
             self.codec_combo.addItem(codec.upper(), codec)
         self.crf_spin = QSpinBox()
         self.crf_spin.setRange(14, 40)
         self.crf_spin.setValue(23)
+        self.fps_combo = QComboBox()
+        self.fps_combo.addItem("Original", "")
+        for fps_val in ("24", "25", "30", "60"):
+            self.fps_combo.addItem(f"{fps_val} fps", fps_val)
         self.remux_check = QCheckBox("Remux sem recodificação (quando compatível)")
 
         form_left.addRow("Resolução máx. (vídeo):", self.resolution_combo)
         form_left.addRow("Codec de vídeo:", self.codec_combo)
         form_left.addRow("Qualidade vídeo (CRF):", self.crf_spin)
+        form_left.addRow("FPS:", self.fps_combo)
         form_left.addRow("", self.remux_check)
         opts_row.addLayout(form_left, stretch=1)
 
@@ -110,6 +138,16 @@ class ConverterPage(QWidget):
         for kbps in STANDARD_AUDIO_BITRATES:
             self.audio_bitrate_combo.addItem(f"{kbps} kbps", kbps)
         self.audio_bitrate_combo.setCurrentText("192 kbps")
+
+        self.sample_rate_combo = QComboBox()
+        self.sample_rate_combo.addItem("Original", None)
+        for sr in STANDARD_SAMPLE_RATES:
+            self.sample_rate_combo.addItem(f"{sr} Hz", sr)
+
+        self.channels_combo = QComboBox()
+        self.channels_combo.addItem("Original", None)
+        self.channels_combo.addItem("Mono (1)", 1)
+        self.channels_combo.addItem("Estéreo (2)", 2)
 
         self.img_quality_spin = QSpinBox()
         self.img_quality_spin.setRange(10, 100)
@@ -122,14 +160,20 @@ class ConverterPage(QWidget):
         self.hw_combo.addItem("Intel Quick Sync", HardwareBackend.QSV.value)
         self.hw_combo.addItem("AMD AMF", HardwareBackend.AMF.value)
 
+        self.suffix_edit = QLineEdit()
+        self.suffix_edit.setPlaceholderText("Opcional (ex.: _web)")
+
         self.metadata_check = QCheckBox("Preservar metadados")
         self.metadata_check.setChecked(ctx.settings.preserve_metadata_default)
         self.csv_protect_check = QCheckBox("Proteção contra injeção de fórmulas em CSV")
         self.csv_protect_check.setChecked(ctx.settings.csv_formula_protection)
 
-        form_right.addRow("Bitrate de áudio:", self.audio_bitrate_combo)
+        form_right.addRow("Bitrate / Taxa áudio:", self.audio_bitrate_combo)
+        form_right.addRow("Sample rate:", self.sample_rate_combo)
+        form_right.addRow("Canais de áudio:", self.channels_combo)
         form_right.addRow("Qualidade imagem (%):", self.img_quality_spin)
         form_right.addRow("Aceleração:", self.hw_combo)
+        form_right.addRow("Sufixo do nome:", self.suffix_edit)
         form_right.addRow("", self.metadata_check)
         form_right.addRow("", self.csv_protect_check)
         opts_row.addLayout(form_right, stretch=1)
@@ -156,6 +200,33 @@ class ConverterPage(QWidget):
 
         self.reload_presets()
         self._on_files_changed([])
+        if self._mode_manager is not None:
+            self._mode_manager.shared_files_changed.connect(self._sync_from_shared_files)
+
+    def refresh_supported_codecs(self) -> None:
+        """Atualiza o seletor de codecs exibindo somente encoders realmente validados no FFmpeg."""
+        supported = self._ctx.hw_detector.list_supported_video_codecs()
+        if not supported:
+            return
+        prev = str(self.codec_combo.currentData() or "")
+        self.codec_combo.blockSignals(True)
+        self.codec_combo.clear()
+        self.codec_combo.addItem("Automático (compatível)", "")
+        for codec in supported:
+            self.codec_combo.addItem(codec.upper(), codec)
+        idx = self.codec_combo.findData(prev)
+        if idx >= 0:
+            self.codec_combo.setCurrentIndex(idx)
+        self.codec_combo.blockSignals(False)
+
+    def _sync_from_shared_files(self, paths: list[Path]) -> None:
+        if paths == self.drop_list.files():
+            return
+        self.drop_list.blockSignals(True)
+        self.drop_list.clear()
+        self.drop_list.add_paths(paths)
+        self.drop_list.blockSignals(False)
+        self._on_files_changed(self.drop_list.files())
 
     def reload_presets(self) -> None:
         self._presets_by_id.clear()
@@ -238,6 +309,8 @@ class ConverterPage(QWidget):
         self.convert_btn.setEnabled(True)
         self.target_combo.blockSignals(False)
         self._update_rule_warning()
+        if self._mode_manager is not None:
+            self._mode_manager.update_shared_files(files)
 
     def _update_rule_warning(self) -> None:
         files = self.drop_list.files()
@@ -285,13 +358,25 @@ class ConverterPage(QWidget):
         if codec:
             opts["video_codec"] = codec
         opts["crf"] = self.crf_spin.value()
+        fps = str(self.fps_combo.currentData() or "")
+        if fps:
+            opts["fps"] = fps
         opts["remux"] = self.remux_check.isChecked()
         opts["audio_bitrate_kbps"] = int(self.audio_bitrate_combo.currentData() or 192)
+        sr = self.sample_rate_combo.currentData()
+        if sr is not None:
+            opts["sample_rate"] = int(sr)
+        ch = self.channels_combo.currentData()
+        if ch is not None:
+            opts["channels"] = int(ch)
         opts["quality"] = self.img_quality_spin.value()
         opts["hardware_backend"] = str(self.hw_combo.currentData() or HardwareBackend.AUTO.value)
         opts["allow_cpu_fallback"] = self._ctx.settings.allow_cpu_fallback
         opts["preserve_metadata"] = self.metadata_check.isChecked()
         opts["csv_formula_protection"] = self.csv_protect_check.isChecked()
+        suffix_tag = self.suffix_edit.text().strip()
+        if suffix_tag:
+            opts["suffix_tag"] = suffix_tag
         return opts
 
     def _start_conversion(self) -> None:

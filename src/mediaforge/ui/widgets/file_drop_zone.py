@@ -95,6 +95,10 @@ class FileDropListWidget(QFrame):
         self.clear_btn.clicked.connect(self.clear)
         self._refresh_empty_state()
 
+    def set_file_filter(self, file_filter: str) -> None:
+        """Atualiza o filtro de arquivos do seletor."""
+        self._file_filter = file_filter
+
     def files(self) -> list[Path]:
         return list(self._paths)
 

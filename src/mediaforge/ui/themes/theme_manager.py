@@ -122,6 +122,128 @@ def build_stylesheet(p: ThemePalette) -> str:
         background-color: {p.bg_sidebar};
         border-right: 1px solid {p.border};
     }}
+    QFrame#TopBar {{
+        background-color: {p.bg_surface};
+        border-bottom: 1px solid {p.border};
+    }}
+    QFrame#ModeSwitcher {{
+        background-color: {p.bg_surface_alt};
+        border: 1px solid {p.border};
+        border-radius: 10px;
+    }}
+    QPushButton#ModeSegmentButton {{
+        background-color: transparent;
+        color: {p.text_secondary};
+        border: none;
+        border-radius: 7px;
+        padding: 6px 14px;
+        font-size: 12px;
+        font-weight: 500;
+    }}
+    QPushButton#ModeSegmentButton:hover {{
+        color: {p.text_primary};
+    }}
+    QPushButton#ModeSegmentButton[active="true"] {{
+        background-color: {p.accent};
+        color: #FFFFFF;
+        font-weight: 600;
+    }}
+    QPushButton#IconButton {{
+        background-color: transparent;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        padding: 6px 10px;
+        font-size: 15px;
+        color: {p.text_secondary};
+    }}
+    QPushButton#IconButton:hover {{
+        background-color: {p.bg_surface_alt};
+        border-color: {p.border};
+        color: {p.text_primary};
+    }}
+    QLabel#HeroPrompt {{
+        font-size: 28px;
+        font-weight: 700;
+        color: {p.text_primary};
+    }}
+    QPushButton#HeroCard {{
+        background-color: {p.bg_surface};
+        border: 1px solid {p.border};
+        border-radius: 16px;
+        padding: 26px 24px;
+        text-align: left;
+    }}
+    QPushButton#HeroCard:hover {{
+        background-color: {p.bg_surface_alt};
+        border: 2px solid {p.accent};
+    }}
+    QPushButton#HeroCard:focus {{
+        border: 2px solid {p.accent};
+    }}
+    QPushButton#SubtleLinkButton {{
+        background-color: transparent;
+        border: 1px solid {p.border};
+        border-radius: 10px;
+        padding: 9px 18px;
+        color: {p.text_secondary};
+        font-size: 13px;
+        font-weight: 500;
+    }}
+    QPushButton#SubtleLinkButton:hover {{
+        background-color: {p.bg_surface};
+        border-color: {p.accent};
+        color: {p.text_primary};
+    }}
+    QPushButton#ToggleChip {{
+        background-color: {p.bg_surface_alt};
+        border: 1px solid {p.border_strong};
+        border-radius: 10px;
+        padding: 10px 18px;
+        font-size: 14px;
+        font-weight: 600;
+        color: {p.text_secondary};
+    }}
+    QPushButton#ToggleChip:checked {{
+        background-color: {p.accent_subtle};
+        border: 2px solid {p.accent};
+        color: {p.accent};
+    }}
+    QPushButton#ToolTileButton {{
+        background-color: {p.bg_surface};
+        border: 1px solid {p.border};
+        border-radius: 12px;
+        padding: 12px 14px;
+        text-align: left;
+        font-size: 13px;
+        font-weight: 500;
+    }}
+    QPushButton#ToolTileButton:hover {{
+        background-color: {p.bg_surface_alt};
+        border-color: {p.accent};
+    }}
+    QPushButton#ToolTileButton[active="true"] {{
+        background-color: {p.accent};
+        border: 2px solid {p.accent};
+        color: #FFFFFF;
+        font-weight: 600;
+    }}
+    QFrame#ResultSuccessCard {{
+        background-color: {p.bg_surface};
+        border: 1px solid {p.success};
+        border-left: 5px solid {p.success};
+        border-radius: 12px;
+    }}
+    QFrame#ResultErrorCard {{
+        background-color: {p.bg_surface};
+        border: 1px solid {p.danger};
+        border-left: 5px solid {p.danger};
+        border-radius: 12px;
+    }}
+    QFrame#SimpleFileRow {{
+        background-color: {p.bg_surface};
+        border: 1px solid {p.border};
+        border-radius: 10px;
+    }}
     QLabel#BrandTitle {{
         font-size: 18px;
         font-weight: 700;
@@ -305,7 +427,7 @@ def build_stylesheet(p: ThemePalette) -> str:
         color: {p.accent};
         font-weight: 600;
     }}
-    QScrollArea {{
+    QScrollArea, QScrollArea > QWidget, QScrollArea > QWidget > QWidget {{
         border: none;
         background: transparent;
     }}

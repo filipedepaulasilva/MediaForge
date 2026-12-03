@@ -26,7 +26,7 @@
 </p>
 
 > [!NOTE]
-> **Branch status (`refactor/dual-interface-audit`)**: this branch holds **Release Candidate `v1.0.0-rc.2`**, currently in final manual validation before merging into [`main`](https://github.com/filipedepaulasilva/MediaForge/tree/main) and publishing official installers.
+> **Release Candidate `v1.0.0-rc.2`**: currently in final manual validation. Official installers and portable packages will be published on the Releases page once validation is complete and the version is promoted to `1.0.0` stable.
 
 ## Table of Contents
 
@@ -240,7 +240,7 @@ This section is intended for developers, packagers, and code reviewers.
 
 ### Architecture
 
-**Simple Mode** and **Advanced Mode** share a **single unified infrastructure**: one `AppContext`, shared engines (`engines/` and `downloader/`), shared `TaskManager`, shared `TaskQueuePanel`, one SQLite database, and one single source of truth in `src/mediaforge/core/format_registry.py`. Mode state synchronization is managed by `InterfaceModeManager` (benchmarked at `~12.16 ms` per toggle). See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full module breakdown.
+MediaForge strictly separates the UI layer (`ui/`) from conversion/download engines (`engines/`, `downloader/`), security guards (`security/`), and persistence (`storage/`). **Simple Mode** and **Advanced Mode** share a **single unified infrastructure**: one `AppContext`, shared engines, shared `TaskManager`, shared `TaskQueuePanel`, one SQLite database, and one single source of truth in `src/mediaforge/core/format_registry.py`. Mode state synchronization is managed by `InterfaceModeManager` (benchmarked at `~12.16 ms` per toggle). See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full module breakdown.
 
 ### Installing from source
 

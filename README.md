@@ -26,7 +26,7 @@
 </p>
 
 > [!NOTE]
-> **Status desta branch (`refactor/dual-interface-audit`)**: contém a **Release Candidate `v1.0.0-rc.2`**, atualmente em fase final de homologação manual antes do merge na [`main`](https://github.com/filipedepaulasilva/MediaForge/tree/main) e da publicação oficial dos instaladores.
+> **Release Candidate `v1.0.0-rc.2`**: versão em fase final de homologação manual. Os instaladores oficiais e pacotes portáteis serão publicados na aba Releases após a validação final e promoção para a versão `1.0.0` estável.
 
 ## Índice
 
@@ -238,7 +238,7 @@ Esta seção reúne informações direcionadas a desenvolvedores, empacotadores 
 
 ### Arquitetura
 
-O **Modo Simples** e o **Modo Avançado** compartilham uma **única infraestrutura**: mesma instância de `AppContext`, mesmos motores (`engines/` e `downloader/`), mesmo `TaskManager`, mesma fila (`TaskQueuePanel`), mesmo banco SQLite e a mesma fonte única de verdade em `src/mediaforge/core/format_registry.py`. A coordenação de estado entre modos ocorre via `InterfaceModeManager` (`~12,16 ms` por alternância em benchmark). Consulte a visão completa de camadas em [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+O MediaForge separa estritamente a interface gráfica (`ui/`) dos motores de conversão/download (`engines/`, `downloader/`), da camada de segurança (`security/`) e do armazenamento (`storage/`). O **Modo Simples** e o **Modo Avançado** compartilham uma **única infraestrutura**: mesma instância de `AppContext`, mesmos motores, mesmo `TaskManager`, mesma fila (`TaskQueuePanel`), mesmo banco SQLite e a mesma fonte única de verdade em `src/mediaforge/core/format_registry.py`. A coordenação de estado entre modos ocorre via `InterfaceModeManager` (`~12,16 ms` por alternância em benchmark). Consulte a visão completa de camadas em [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ### Instalação pelo código-fonte
 

@@ -298,7 +298,8 @@ def test_simple_tools_settings_history_diagnostics_stability_and_responsiveness(
         exported = win.diagnostics_page.export_sanitized_report()
         assert exported == diag_path
         assert diag_path.is_file()
-        san = sanitize_diagnostic_text(f"token=ghp_12345678901234567890 path={Path.home()}")
+        fake_token = "ghp_" + "1234567890" * 2
+        san = sanitize_diagnostic_text(f"token={fake_token} path={Path.home()}")
         assert "ghp_123456" not in san
         assert "<USER_HOME>" in san
 
